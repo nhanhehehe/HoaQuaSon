@@ -2,812 +2,2992 @@
   "info": {
     "_postman_id": "hqs-10-admin",
     "name": "Hoa Qua Son - 10 Admin (3.10)",
-    "description": "TV3 · Tiến · 18 API\n\nDùng adminToken và dữ liệu thử riêng. Tách bước đồng bộ OCOP cần mạng ngoài.",
+    "description": "TV3 · Tiến · 18 API (API-ADM-01..18)\n\nDùng adminToken và dữ liệu thử riêng. Tách bước đồng bộ OCOP cần mạng ngoài.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "API-ADM-01 - GET /api/admin/users",
-      "event": [
+      "name": "00 - Setup dữ liệu thử riêng",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-01 (FR-ADM-01 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/users",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "users"
-          ],
-          "query": [
+          "name": "SETUP-10-01a - Tao user phu de test DELETE",
+          "event": [
             {
-              "key": "noPage",
-              "value": "0",
-              "disabled": true
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.environment.set('tv3DelEmail', `tv3_del_${ts}@example.test`);",
+                  "pm.environment.set('tv3Seller1Email', `tv3_sel1_${ts}@example.test`);",
+                  "pm.environment.set('tv3Seller2Email', `tv3_sel2_${ts}@example.test`);",
+                  "pm.environment.set('tv3Shop1Name', `Shop TV3 A ${ts}`);",
+                  "pm.environment.set('tv3Shop2Name', `Shop TV3 B ${ts}`);",
+                  "pm.environment.set('tv3TempPwd', 'TestM2@123456');"
+                ]
+              }
             },
             {
-              "key": "sizePage",
-              "value": "20",
-              "disabled": true
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register temp user 200', () => pm.response.to.have.status(200));",
+                  "const email = pm.environment.get('tv3DelEmail');",
+                  "pm.expect(email).to.be.a('string').and.not.empty;"
+                ]
+              }
             }
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-01\n- **SRS (FR / BR):** FR-ADM-01 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-02 - GET /api/admin/users/{id}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-02 (FR-ADM-01 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/users/{{userId}}",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "api",
-            "admin",
-            "users",
-            "{{userId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-02\n- **SRS (FR / BR):** FR-ADM-01 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-03 - DELETE /api/admin/users/{id}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-03 (FR-ADM-01 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/users/{{userId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "users",
-            "{{userId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-03\n- **SRS (FR / BR):** FR-ADM-01 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Tạo user phụ để test xóa, giữ nguyên bộ mẫu\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-04 - POST /api/admin/products",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-04 (FR-ADM-01 · BR-09, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "products"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-04\n- **SRS (FR / BR):** FR-ADM-01 · BR-09, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01, ENV-05\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "products",
-              "value": "{\n  \"productName\": \"San pham test M2\",\n  \"price\": 50000,\n  \"quantity\": 10,\n  \"unitWeightGrams\": 500,\n  \"totalStockWeightKg\": 5.0,\n  \"shelfLifeDays\": 7,\n  \"categoryId\": 1,\n  \"description\": \"Mo ta san pham test M2\",\n  \"batchId\": null,\n  \"origin\": \"Da Nang\"\n}",
-              "type": "text",
-              "disabled": false,
-              "contentType": "application/json"
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "register"
+              ]
             },
-            {
-              "key": "file",
-              "type": "file",
-              "src": [],
-              "disabled": false
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3DelEmail}}\",\n  \"password\": \"{{tv3TempPwd}}\",\n  \"fullName\": \"TV3 Temp Delete User\",\n  \"phone\": \"0909000111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "API-ADM-05 - PUT /api/admin/products/{id}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-05 (FR-ADM-01 · BR-09, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
           }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "products",
-            "{{productId}}"
-          ]
         },
-        "description": "- **Mã API:** API-ADM-05\n- **SRS (FR / BR):** FR-ADM-01 · BR-09, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01, ENV-05\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
+        {
+          "name": "SETUP-10-01b - Lay ID user phu tu danh sach admin",
+          "event": [
             {
-              "key": "products",
-              "value": "{\n  \"productName\": \"San pham test M2\",\n  \"price\": 50000,\n  \"quantity\": 10,\n  \"unitWeightGrams\": 500,\n  \"totalStockWeightKg\": 5.0,\n  \"shelfLifeDays\": 7,\n  \"categoryId\": 1,\n  \"description\": \"Mo ta san pham test M2\",\n  \"batchId\": null,\n  \"origin\": \"Da Nang\"\n}",
-              "type": "text",
-              "disabled": false,
-              "contentType": "application/json"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('List users 200', () => pm.response.to.have.status(200));",
+                  "const target = pm.response.json().find(u => u.email === pm.environment.get('tv3DelEmail'));",
+                  "pm.expect(target).to.be.an('object');",
+                  "pm.environment.set('tv3DelUserId', String(target.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?noPage=0&sizePage=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "noPage",
+                  "value": "0",
+                  "disabled": false
+                },
+                {
+                  "key": "sizePage",
+                  "value": "50",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-02a - Dang ky ung vien Seller 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register seller1 cand 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "register"
+              ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3Seller1Email}}\",\n  \"password\": \"{{tv3TempPwd}}\",\n  \"fullName\": \"TV3 Seller Cand 1\",\n  \"phone\": \"0909000112\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-02b - Login ung vien Seller 1",
+          "event": [
             {
-              "key": "file",
-              "type": "file",
-              "src": [],
-              "disabled": false
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login seller1 cand 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.environment.set('tv3Cand1Token', (j.token && j.token.access) || j.accessToken);"
+                ]
+              }
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "API-ADM-06 - DELETE /api/admin/products/{id}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-06 (FR-ADM-01 · BR-09, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "api",
-            "admin",
-            "products",
-            "{{productId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-06\n- **SRS (FR / BR):** FR-ADM-01 · BR-09, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-07 - GET /api/admin/seller-applications",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-07 (FR-ADM-02 · BR-42, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/seller-applications",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "seller-applications"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "SUBMITTED",
-              "disabled": true
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-07\n- **SRS (FR / BR):** FR-ADM-02 · BR-42, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã dùng ở seed 11.4\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-08 - GET /api/admin/seller-applications/{id}/documents/{type}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-08 (FR-ADM-02 · BR-42, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/seller-applications/{{applicationId}}/documents/{{documentType}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "seller-applications",
-            "{{applicationId}}",
-            "documents",
-            "{{documentType}}"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-08\n- **SRS (FR / BR):** FR-ADM-02 · BR-42, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-05\n- **Lưu ý:** Đã dùng ở seed 11.4 (6/6 PDF khớp byte)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-09 - PUT /api/admin/seller-applications/{id}/start-review",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-09 (FR-ADM-02 · BR-42, BR-43, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/seller-applications/{{applicationId}}/start-review",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "seller-applications",
-            "{{applicationId}}",
-            "start-review"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-09\n- **SRS (FR / BR):** FR-ADM-02 · BR-42, BR-43, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01, ENV-06\n- **Lưu ý:** Đã dùng ở seed 11.4 · M2 dùng hồ sơ mới test RISK-03\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-10 - PUT /api/admin/seller-applications/{id}/review",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-10 (FR-ADM-02 · BR-42, BR-43, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/seller-applications/{{applicationId}}/review",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "seller-applications",
-            "{{applicationId}}",
-            "review"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-10\n- **SRS (FR / BR):** FR-ADM-02 · BR-42, BR-43, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01, ENV-06\n- **Lưu ý:** Đã dùng ở seed 11.4 · M2 dùng hồ sơ mới test RISK-03\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"action\": \"APPROVE\",\n  \"note\": \"KCPM M2 review note\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "API-ADM-11 - GET /api/admin/analytics/overview",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-11 (FR-ADM-04 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/analytics/overview",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "analytics",
-            "overview"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-11\n- **SRS (FR / BR):** FR-ADM-04 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-12 - GET /api/admin/analytics/top-products",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-12 (FR-ADM-04 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/analytics/top-products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "analytics",
-            "top-products"
-          ],
-          "query": [
-            {
-              "key": "limit",
-              "value": "10",
-              "disabled": true
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-12\n- **SRS (FR / BR):** FR-ADM-04 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-13 - GET /api/admin/analytics/top-sellers",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-13 (FR-ADM-04 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/analytics/top-sellers",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "analytics",
-            "top-sellers"
-          ],
-          "query": [
-            {
-              "key": "limit",
-              "value": "10",
-              "disabled": true
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-13\n- **SRS (FR / BR):** FR-ADM-04 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-14 - GET /api/admin/analytics/escalated-returns",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-14 (FR-ADM-03 · BR-38, BR-40, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/analytics/escalated-returns",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "analytics",
-            "escalated-returns"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-14\n- **SRS (FR / BR):** FR-ADM-03 · BR-38, BR-40, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-15 - POST /api/admin/analytics/returns/{returnId}/resolve",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-15 (FR-ADM-03 · BR-38, BR-40, BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnId}}/resolve?action=REFUND",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "analytics",
-            "returns",
-            "{{returnId}}",
-            "resolve"
-          ],
-          "query": [
-            {
-              "key": "action",
-              "value": "REFUND",
-              "disabled": false
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-15\n- **SRS (FR / BR):** FR-ADM-03 · BR-38, BR-40, BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** kiểm tra Q03\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"note\": \"Admin duyet hoan tien (test M2)\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "API-ADM-16 - POST /api/admin/ocop/sync",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-16 (FR-ADM-05 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/ocop/sync",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "ocop",
-            "sync"
-          ]
-        },
-        "description": "- **Mã API:** API-ADM-16\n- **SRS (FR / BR):** FR-ADM-05 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01 (gọi ocop.gov.vn bên ngoài)\n- **Lưu ý:** Cron tắt (OCOP_CRAWLER_CRON=-); M2 test gọi thủ công (phụ thuộc mạng ngoài)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-17 - GET /api/admin/ocop/verify",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-17 (FR-ADM-05 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/ocop/verify?productName=Xoai",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "ocop",
-            "verify"
-          ],
-          "query": [
-            {
-              "key": "productName",
-              "value": "Xoai",
-              "disabled": false
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
             },
-            {
-              "key": "producerName",
-              "value": "",
-              "disabled": true
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3Seller1Email}}\",\n  \"password\": \"{{tv3TempPwd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          ]
+          }
         },
-        "description": "- **Mã API:** API-ADM-17\n- **SRS (FR / BR):** FR-ADM-05 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-ADM-18 - GET /api/admin/ocop/products/{productId}/verify",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ADM-18 (FR-ADM-05 · BR-49).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
+          "name": "SETUP-10-02c - Upload 3 PDF ho so Seller 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Upload docs 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.environment.set('tv3Cand1Front', j.idCardFrontUrl);",
+                  "pm.environment.set('tv3Cand1Back', j.idCardBackUrl);",
+                  "pm.environment.set('tv3Cand1Food', j.foodSafetyDocumentUrl);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tv3Cand1Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/seller-applications/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "seller-applications",
+                "documents"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "idCardFront",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "idCardBack",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "foodSafetyDocument",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-02d - Nop ho so Seller 1 (SUBMITTED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Submit app 1 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.status).to.eql('SUBMITTED');",
+                  "pm.environment.set('tv3App1Id', String(j.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tv3Cand1Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/seller-applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "seller-applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupProvince\": \"Thành phố Đà Nẵng\",\n  \"pickupDistrict\": \"Quận Hải Châu\",\n  \"pickupWard\": \"Phường Thạch Thang\",\n  \"pickupGhnProvinceId\": 203,\n  \"pickupGhnDistrictId\": 1526,\n  \"pickupGhnWardCode\": \"40111\",\n  \"pickupStreetDetail\": \"TEST KCPM TV3 1\",\n  \"shopName\": \"{{tv3Shop1Name}}\",\n  \"contactEmail\": \"{{tv3Seller1Email}}\",\n  \"contactPhone\": \"0909000112\",\n  \"shippingProvider\": \"GHN\",\n  \"sellerType\": \"INDIVIDUAL\",\n  \"taxCode\": \"TEST-TAX-TV31\",\n  \"foodSafetyDocumentType\": \"FOOD_SAFETY_COMMITMENT\",\n  \"foodSafetyDocumentUrl\": \"{{tv3Cand1Food}}\",\n  \"identityFullName\": \"TV3 Seller Cand 1\",\n  \"identityNumber\": \"TEST-ID-TV31\",\n  \"identityIssueDate\": \"2025-01-01\",\n  \"identityIssuePlace\": \"KCPM TEST\",\n  \"idCardFrontUrl\": \"{{tv3Cand1Front}}\",\n  \"idCardBackUrl\": \"{{tv3Cand1Back}}\",\n  \"agreedToTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-03a - Dang ky ung vien Seller 2 (RISK-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register seller2 cand 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3Seller2Email}}\",\n  \"password\": \"{{tv3TempPwd}}\",\n  \"fullName\": \"TV3 Seller Cand 2\",\n  \"phone\": \"0909000113\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-03b - Login ung vien Seller 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login seller2 cand 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.environment.set('tv3Cand2Token', (j.token && j.token.access) || j.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3Seller2Email}}\",\n  \"password\": \"{{tv3TempPwd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-10-03c - Nop ho so Seller 2 (SUBMITTED - dung test RISK-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Submit app 2 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.expect(j.status).to.eql('SUBMITTED');",
+                  "pm.environment.set('tv3AppRisk03Id', String(j.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tv3Cand2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/seller-applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "seller-applications"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupProvince\": \"Thành phố Đà Nẵng\",\n  \"pickupDistrict\": \"Quận Hải Châu\",\n  \"pickupWard\": \"Phường Thạch Thang\",\n  \"pickupGhnProvinceId\": 203,\n  \"pickupGhnDistrictId\": 1526,\n  \"pickupGhnWardCode\": \"40111\",\n  \"pickupStreetDetail\": \"TEST KCPM TV3 2\",\n  \"shopName\": \"{{tv3Shop2Name}}\",\n  \"contactEmail\": \"{{tv3Seller2Email}}\",\n  \"contactPhone\": \"0909000113\",\n  \"shippingProvider\": \"GHN\",\n  \"sellerType\": \"INDIVIDUAL\",\n  \"taxCode\": \"TEST-TAX-TV32\",\n  \"foodSafetyDocumentType\": \"FOOD_SAFETY_COMMITMENT\",\n  \"foodSafetyDocumentUrl\": \"{{tv3Cand1Food}}\",\n  \"identityFullName\": \"TV3 Seller Cand 2\",\n  \"identityNumber\": \"TEST-ID-TV32\",\n  \"identityIssueDate\": \"2025-01-01\",\n  \"identityIssuePlace\": \"KCPM TEST\",\n  \"idCardFrontUrl\": \"{{tv3Cand1Front}}\",\n  \"idCardBackUrl\": \"{{tv3Cand1Back}}\",\n  \"agreedToTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/ocop/products/{{productId}}/verify",
-          "host": [
-            "{{baseUrl}}"
+      ]
+    },
+    {
+      "name": "01 - Admin Users & Products (API-ADM-01..06)",
+      "item": [
+        {
+          "name": "API-ADM-01 - GET /api/admin/users (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Array of users', () => pm.expect(pm.response.json()).to.be.an('array').and.not.empty);"
+                ]
+              }
+            }
           ],
-          "path": [
-            "api",
-            "admin",
-            "ocop",
-            "products",
-            "{{productId}}",
-            "verify"
-          ]
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?noPage=0&sizePage=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "noPage",
+                  "value": "0",
+                  "disabled": false
+                },
+                {
+                  "key": "sizePage",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            }
+          }
         },
-        "description": "- **Mã API:** API-ADM-18\n- **SRS (FR / BR):** FR-ADM-05 · BR-49\n- **Quyền:** ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
+        {
+          "name": "API-ADM-01 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-01 - [Auth 403] Buyer khong co quyen ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-01 - [Auth 403] Seller khong co quyen ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-02 - GET /api/admin/users/{id} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Email matches', () => pm.expect(pm.response.json().email).to.eql(pm.environment.get('tv3DelEmail')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{tv3DelUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{tv3DelUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-02 - [Negative] User khong ton tai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-02 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{tv3DelUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{tv3DelUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-03 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{tv3DelUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{tv3DelUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-03 - DELETE /api/admin/users/{id} (Happy 200 xoa user phu)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{tv3DelUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{tv3DelUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-03 - [Verify] Doc lai user phu da xoa (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Deleted user returns 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{tv3DelUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{tv3DelUserId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-04 - [Auth 403] Seller khong duoc goi admin product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "products",
+                  "value": "{\"productName\": \"Fail\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-04 - POST /api/admin/products (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const pid = j.productId || j.id || (j.data && (j.data.productId || j.data.id));",
+                  "pm.expect(pid).to.be.a('number');",
+                  "pm.environment.set('tv3AdminProductId', String(pid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "products",
+                  "value": "{\"productName\": \"San pham Admin test M2\", \"price\": 50000, \"quantity\": 10, \"unitWeightGrams\": 500, \"totalStockWeightKg\": 5.0, \"shelfLifeDays\": 7, \"categoryId\": 1, \"description\": \"Mo ta san pham test M2\", \"batchId\": null, \"origin\": \"Da Nang\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-05 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{tv3AdminProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{tv3AdminProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "products",
+                  "value": "{\"productName\": \"Fail\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-05 - PUT /api/admin/products/{id} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Update product message ok', () => {",
+                  "  pm.expect(j.message).to.eql('Update product is successful');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{tv3AdminProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{tv3AdminProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "products",
+                  "value": "{\"productName\": \"San pham Admin da sua M2\", \"price\": 65000, \"quantity\": 15, \"unitWeightGrams\": 500, \"totalStockWeightKg\": 7.5, \"shelfLifeDays\": 10, \"categoryId\": 1, \"description\": \"Mo ta da cap nhat M2\", \"batchId\": null, \"origin\": \"Da Nang\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-06 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{tv3AdminProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{tv3AdminProductId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-06 - DELETE /api/admin/products/{id} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{tv3AdminProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{tv3AdminProductId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-06 - [Negative] Xoa san pham khong ton tai (404/400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404 or 400', () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Seller Applications & RISK-03 (API-ADM-07..10)",
+      "item": [
+        {
+          "name": "API-ADM-07 - GET /api/admin/seller-applications (Happy 200 loc SUBMITTED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains tv3App1Id', () => {",
+                  "  const ids = pm.response.json().map(a => String(a.id));",
+                  "  pm.expect(ids).to.include(pm.environment.get('tv3App1Id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications?status=SUBMITTED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SUBMITTED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-07 - [Negative] Status khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications?status=INVALID_STATUS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "INVALID_STATUS",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-07 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-08 - GET /api/admin/seller-applications/{id}/documents/front (Happy 200 PDF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));",
+                  "pm.test('Starts with %PDF', () => pm.expect(pm.response.text().startsWith('%PDF')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/documents/front",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "documents",
+                "front"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-08 - [Contract Check] type=business-license theo Page 03 (vs license trong code)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('business-license khong duoc bao loi loai tai lieu khong hop le (404 khi null, khong phai 400)', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/documents/business-license",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "documents",
+                "business-license"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-08 - [Negative] Loai tai lieu khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/documents/invalid-type",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "documents",
+                "invalid-type"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-08 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/documents/front",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "documents",
+                "front"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-09 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/start-review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "start-review"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-09 - PUT /api/admin/seller-applications/{id}/start-review (Happy 200 -> UNDER_REVIEW)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status UNDER_REVIEW', () => pm.expect(pm.response.json().status).to.eql('UNDER_REVIEW'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/start-review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "start-review"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"note\": \"Unauthorized\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - [Negative] Action khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"INVALID_ACTION\",\n  \"note\": \"Bad action\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - PUT /api/admin/seller-applications/{id}/review (Happy 200 APPROVE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status APPROVED', () => pm.expect(pm.response.json().status).to.eql('APPROVED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"note\": \"KCPM M2 review note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - [Verify BR-43] Ung vien 1 duoc cap quyen SELLER (login & goi /api/seller/products)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login cand 1 sau duyet 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const tok = (j.token && j.token.access) || j.accessToken;",
+                  "const b64 = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "const payload = JSON.parse(CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64)));",
+                  "pm.test('Co role SELLER trong JWT roles', () => pm.expect(payload.roles).to.include('SELLER'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tv3Seller1Email}}\",\n  \"password\": \"{{tv3TempPwd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - [RISK-03] Duyet nhay coc tu SUBMITTED (bo qua UNDER_REVIEW) phai bi chan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('RISK-03: Khong duoc phep duyet nhay coc tu SUBMITTED khi chua start-review', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3AppRisk03Id}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3AppRisk03Id}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"note\": \"RISK-03 skip UNDER_REVIEW\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-10 - [RISK-03] Duyet lai ho so da APPROVED sang REJECT phai bi chan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('RISK-03: Ho so da APPROVED khong duoc bi REJECT lai', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/seller-applications/{{tv3App1Id}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "seller-applications",
+                "{{tv3App1Id}}",
+                "review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"REJECT\",\n  \"note\": \"RISK-03 re-review approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Analytics & Disputes (API-ADM-11..15)",
+      "item": [
+        {
+          "name": "API-ADM-11 - GET /api/admin/analytics/overview (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has required overview keys', () => {",
+                  "  ['totalUsers','totalProducts','totalOrders','totalRevenue','netRevenue','refundedRevenue','completedOrders','refundedOrders','ordersByStatus','totalReviews'].forEach(k => pm.expect(j).to.have.property(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "overview"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-11 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "overview"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-12 - GET /api/admin/analytics/top-products (Happy 200 limit=5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Array len <= 5', () => pm.expect(pm.response.json().length).to.be.at.most(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-products?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-12 - [Boundary] limit=0 phai bi tu choi (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('limit=0 phai tra 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-products?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-12 - [Boundary] limit=101 vuot nguong 100 phai bi tu choi (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('limit>100 phai tra 400 theo pham vi 1..100', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-products?limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-12 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-13 - GET /api/admin/analytics/top-sellers (Happy 200 limit=5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Array len <= 5', () => pm.expect(pm.response.json().length).to.be.at.most(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-sellers?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-sellers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-13 - [Boundary] limit=-1 phai bi tu choi (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('limit=-1 phai tra 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-sellers?limit=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-sellers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-1",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-13 - [Boundary] limit=101 vuot nguong 100 phai bi tu choi (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('limit>100 phai tra 400 theo pham vi 1..100', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-sellers?limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-sellers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-13 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/top-sellers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "top-sellers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-14 - GET /api/admin/analytics/escalated-returns (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => String(r.id));",
+                  "pm.test('Contains returnEscalateId', () => pm.expect(ids).to.include(pm.environment.get('returnEscalateId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/escalated-returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "escalated-returns"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-14 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/escalated-returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "escalated-returns"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalateId}}/resolve?action=REFUND",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalateId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REFUND",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Buyer fake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Negative] Thieu ghi chu xu ly note (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalateId}}/resolve?action=REFUND",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalateId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REFUND",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Negative] Action khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalateId}}/resolve?action=INVALID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalateId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "INVALID",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Action sai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Negative] Goi tren don khong o ESCALATED (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnAcceptId}}/resolve?action=REFUND",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnAcceptId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REFUND",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Don da REFUNDED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - POST /api/admin/analytics/returns/{returnId}/resolve (Happy 200 REFUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status REFUNDED', () => pm.expect(pm.response.json().status).to.eql('REFUNDED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalateId}}/resolve?action=REFUND",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalateId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REFUND",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Admin duyet hoan tien noi bo (Q03)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Happy] Xu ly KEEP_REJECT -> REJECTED_ACCEPTED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status REJECTED_ACCEPTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED_ACCEPTED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalate2Id}}/resolve?action=KEEP_REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalate2Id}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "KEEP_REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Admin giu quyet dinh tu choi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-ADM-15 - [Negative] Khong mo lai duoc don da ket thuc (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/returns/{{returnEscalateId}}/resolve?action=KEEP_REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics",
+                "returns",
+                "{{returnEscalateId}}",
+                "resolve"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "KEEP_REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Mo lai don da dong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Admin OCOP (API-ADM-16..18)",
+      "item": [
+        {
+          "name": "API-ADM-16 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "sync"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-16 - POST /api/admin/ocop/sync (Thu cong - phu thuoc mang ngoai ocop.gov.vn)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 khong crash 500', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Co cau truc parsedCount & updated', () => {",
+                  "  pm.expect(j).to.have.property('parsedCount');",
+                  "  pm.expect(j).to.have.property('updated');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "sync"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-17 - GET /api/admin/ocop/verify (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has matched & suggestions', () => {",
+                  "  pm.expect(j).to.have.property('matched');",
+                  "  pm.expect(j.suggestions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/verify?productName=Xoai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "verify"
+              ],
+              "query": [
+                {
+                  "key": "productName",
+                  "value": "Xoai",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-17 - [Negative] Thieu productName (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-17 - [Auth 403] Seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/verify?productName=Xoai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "verify"
+              ],
+              "query": [
+                {
+                  "key": "productName",
+                  "value": "Xoai",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-18 - GET /api/admin/ocop/products/{productId}/verify (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Has productId & matched', () => {",
+                  "  pm.expect(String(j.productId)).to.eql(String(pm.environment.get('tv3ProductId')));",
+                  "  pm.expect(j).to.have.property('matched');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/products/{{tv3ProductId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "products",
+                "{{tv3ProductId}}",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-18 - [Negative] Product khong ton tai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Product not found phai tra 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/products/999999/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "products",
+                "999999",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-ADM-18 - [Auth 403] Buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/ocop/products/{{tv3ProductId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "ocop",
+                "products",
+                "{{tv3ProductId}}",
+                "verify"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
