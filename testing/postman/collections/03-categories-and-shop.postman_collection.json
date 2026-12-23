@@ -14,9 +14,25 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CAT-01 (FR-CAT-01 · BR-07).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const data = pm.response.json();",
+              "",
+              "pm.test(\"Trả về mảng 9 danh mục gốc đủ cấu trúc\", () => {",
+              "    pm.expect(data).to.be.an(\"array\").with.lengthOf(9);",
+              "    data.forEach((c) => {",
+              "        pm.expect(c).to.include.all.keys(\"id\", \"name\", \"slug\", \"children\", \"sortOrder\");",
+              "    });",
+              "    pm.environment.set(\"categoryId\", String(data[0].id));",
+              "});",
+              "",
+              "pm.test(\"Danh mục gốc sắp xếp theo sortOrder tăng dần (BR-07)\", () => {",
+              "    for (let i = 1; i < data.length; i++) {",
+              "        pm.expect(data[i].sortOrder).to.be.at.least(data[i - 1].sortOrder);",
+              "    }",
+              "});"
             ]
           }
         }
@@ -34,20 +50,46 @@
             "categories"
           ]
         },
-        "description": "- **Mã API:** API-CAT-01\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-03, 9 danh mục gốc; loại trùng alias '/')\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CAT-01\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-03, 9 danh mục gốc; loại trùng alias '/'). Tự động lưu `categoryId` của danh mục gốc đầu tiên vào Environment."
       }
     },
     {
       "name": "API-CAT-02 - GET /api/categories/{id}/children",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get(\"categoryId\")) {",
+              "    pm.environment.set(\"categoryId\", \"1\");",
+              "}"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CAT-02 (FR-CAT-01 · BR-07).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const data = pm.response.json();",
+              "",
+              "pm.test(\"Trả về 4 danh mục con của danh mục gốc id=1 đủ cấu trúc\", () => {",
+              "    pm.expect(data).to.be.an(\"array\").with.lengthOf(4);",
+              "    data.forEach((c) => {",
+              "        pm.expect(c).to.include.all.keys(\"id\", \"name\", \"slug\", \"sortOrder\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Danh mục con sắp xếp theo sortOrder tăng dần (BR-07)\", () => {",
+              "    for (let i = 1; i < data.length; i++) {",
+              "        pm.expect(data[i].sortOrder).to.be.at.least(data[i - 1].sortOrder);",
+              "    }",
+              "});"
             ]
           }
         }
@@ -67,7 +109,122 @@
             "children"
           ]
         },
-        "description": "- **Mã API:** API-CAT-02\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CAT-02\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Pre-request tự đặt `categoryId=1` nếu Environment chưa có biến này."
+      }
+    },
+    {
+      "name": "API-CAT-02 [Edge] Leaf category (id=3)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Danh mục lá (id=3 - Thảo mộc) trả về mảng rỗng (BR-07)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\").with.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/3/children",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "3",
+            "children"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-02 (Edge)\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Kịch bản:** Kiểm tra danh mục lá (`id=3` - Thảo mộc, không có danh mục con) trả về mảng rỗng `[]`."
+      }
+    },
+    {
+      "name": "API-CAT-02 [Negative] Non-existent id (999999)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK (không lỗi 500)\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về mảng rỗng [] cho categoryId không tồn tại\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\").with.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/999999/children",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "999999",
+            "children"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-02 (Negative)\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Ghi chú:** Backend hiện trả `200 []` (không phân biệt `categoryId` không tồn tại với danh mục lá). Cần ghi chú lại trên Page 05."
+      }
+    },
+    {
+      "name": "API-CAT-02 [Negative] Invalid id format (abc)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request cho id sai kiểu\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi lỗi JSON hợp lệ (success: false, có error)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.success).to.eql(false);",
+              "    pm.expect(data).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/abc/children",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "abc",
+            "children"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-02 (Negative)\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Kịch bản:** Truyền `id` sai kiểu (`abc` thay vì số Long), kỳ vọng HTTP `400` kèm JSON lỗi hợp lệ."
       }
     },
     {
@@ -78,9 +235,17 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CAT-03 (FR-CAT-01 · BR-07).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về đủ 26 danh mục đúng cấu trúc\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\").with.lengthOf(26);",
+              "    data.forEach((c) => {",
+              "        pm.expect(c).to.include.all.keys(\"id\", \"name\", \"slug\");",
+              "    });",
+              "});"
             ]
           }
         }
@@ -99,20 +264,41 @@
             "all"
           ]
         },
-        "description": "- **Mã API:** API-CAT-03\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-04, 26 danh mục)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CAT-03\n- **SRS (FR / BR):** FR-CAT-01 · BR-07\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-04, 26 danh mục)."
       }
     },
     {
       "name": "API-CAT-04 - GET /api/shop/{sellerId}",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get(\"sellerId\")) {",
+              "    pm.environment.set(\"sellerId\", \"6\");",
+              "}"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CAT-04 (FR-CAT-02 · BR-08, BR-10).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đúng thông tin shop và danh sách sản phẩm gắn với sellerId (FR-CAT-02 · BR-08)\", () => {",
+              "    const data = pm.response.json();",
+              "    const expectedSellerId = Number(pm.environment.get(\"sellerId\"));",
+              "    pm.expect(data.sellerId).to.eql(expectedSellerId);",
+              "    pm.expect(data.shopName).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.products).to.be.an(\"array\");",
+              "    pm.expect(data.totalProducts).to.eql(data.products.length);",
+              "    pm.expect(data.products.length).to.be.at.least(1);",
+              "});"
             ]
           }
         }
@@ -131,7 +317,154 @@
             "{{sellerId}}"
           ]
         },
-        "description": "- **Mã API:** API-CAT-04\n- **SRS (FR / BR):** FR-CAT-02 · BR-08, BR-10\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** dùng ID seller01/seller02 từ seed\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CAT-04\n- **SRS (FR / BR):** FR-CAT-02 · BR-08, BR-10\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Dùng ID `seller01`/`seller02` từ seed. Pre-request tự đặt `sellerId=6` nếu Environment chưa có biến này."
+      }
+    },
+    {
+      "name": "API-CAT-04 [Happy] Shop seller02 (id=7)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đúng thông tin shop seller02 (KCPM Farm Two) và 6 sản phẩm\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.sellerId).to.eql(7);",
+              "    pm.expect(data.shopName).to.eql(\"KCPM Farm Two\");",
+              "    pm.expect(data.totalProducts).to.eql(6);",
+              "    pm.expect(data.products).to.be.an(\"array\").with.lengthOf(6);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/shop/7",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "shop",
+            "7"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-04 (Happy)\n- **SRS (FR / BR):** FR-CAT-02 · BR-08, BR-10\n- **Quyền:** Public\n- **Kịch bản:** Kiểm tra shop `seller02` (`id=7`, `KCPM Farm Two`, 6 sản phẩm)."
+      }
+    },
+    {
+      "name": "API-CAT-04 [Negative] Non-existent seller (999999)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Trả thông báo lỗi JSON khi nông hộ không tồn tại\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.include(\"Nông hộ không tồn tại\");",
+              "});",
+              "",
+              "pm.test(\"Chuẩn REST: trả HTTP 404 Not Found cho sellerId không tồn tại\", () => {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/shop/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "shop",
+            "999999"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-04 (Negative)\n- **SRS (FR / BR):** FR-CAT-02 · BR-08\n- **Quyền:** Public\n- **Ghi chú:** Chuẩn SRS / REST kỳ vọng `404 Not Found`, nhưng backend hiện trả `400 {\"message\":\"Nông hộ không tồn tại\"}` (tương tự `BUG-TV3-09`). Giữ test kỳ vọng `404` để ghi nhận bằng chứng lỗi thực tế."
+      }
+    },
+    {
+      "name": "API-CAT-04 [Negative] Non-seller user (buyer01 id=4)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối truy cập shop cho tài khoản không phải Seller (400/403/404)\", () => {",
+              "    pm.expect([400, 403, 404]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/shop/4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "shop",
+            "4"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-04 (Negative)\n- **SRS (FR / BR):** FR-CAT-02\n- **Quyền:** Public\n- **Ghi chú:** `userId=4` (`buyer01`) là Buyer, không phải Seller. Kỳ vọng bị từ chối (`400`/`403`/`404`) thay vì trả `200` và làm lộ thông tin cá nhân (`phone`, `district`, `province`) của Buyer như một shop công khai. Giữ test FAIL nếu backend vẫn trả `200` làm bằng chứng lỗi."
+      }
+    },
+    {
+      "name": "API-CAT-04 [Negative] Invalid sellerId format (abc)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request cho sellerId sai kiểu\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi lỗi JSON hợp lệ (success: false, có error)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.success).to.eql(false);",
+              "    pm.expect(data).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/shop/abc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "shop",
+            "abc"
+          ]
+        },
+        "description": "- **Mã API:** API-CAT-04 (Negative)\n- **SRS (FR / BR):** FR-CAT-02\n- **Quyền:** Public\n- **Kịch bản:** Truyền `sellerId` sai kiểu (`abc` thay vì số Long), kỳ vọng HTTP `400` kèm JSON lỗi hợp lệ."
       }
     }
   ]
