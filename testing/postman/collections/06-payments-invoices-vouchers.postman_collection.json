@@ -14,9 +14,28 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-01 (FR-PAY-01 · BR-25, BR-27).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "pm.test('API-PAY-01 HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Trả về URL thanh toán VNPay hợp lệ (local, chưa phải giao dịch Sandbox)', () => {",
+              "  const t = pm.response.text();",
+              "  pm.expect(t).to.match(/^https?:\\/\\//);",
+              "  pm.expect(t).to.include('vnp_');",
+              "});",
+              "pm.test('URL chứa vnp_TxnRef và vnp_SecureHash', () => {",
+              "  const t = pm.response.text();",
+              "  pm.expect(t).to.include('vnp_TxnRef=');",
+              "  pm.expect(t).to.include('vnp_SecureHash=');",
+              "});",
+              "pm.test('vnp_Amount = totalPrice x 100 (10000000)', () => pm.expect(pm.response.text()).to.include('vnp_Amount=10000000'));",
+              "console.log('PHÂN LOẠI: tạo URL VNPay = LOCAL (chưa thanh toán qua Sandbox)');",
+              "// Thiếu tham số bắt buộc",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/payments/createUrl', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Thiếu totalPrice/orderId bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -68,9 +87,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-02 (FR-PAY-01 · BR-25, BR-27).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "pm.test('API-PAY-02 HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Trả về URL thanh toán MoMo (local, chưa phải giao dịch MoMo Test)', () => {",
+              "  pm.expect(pm.response.text()).to.match(/^https?:\\/\\//);",
+              "});",
+              "pm.test('URL MoMo có chữ ký hoặc mã đơn', () => {",
+              "  const t = pm.response.text();",
+              "  pm.expect(/signature|orderId|partnerCode|momo/i.test(t), 'URL: ' + t.slice(0, 120)).to.eql(true);",
+              "});",
+              "console.log('PHÂN LOẠI: tạo URL MoMo = LOCAL (chưa thanh toán qua MoMo Test)');"
             ]
           }
         }
@@ -122,9 +151,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-03 (FR-PAY-01 · BR-25).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-PAY-03 HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Phản hồi có message', () => pm.expect(J().message, 'message').to.be.a('string').and.not.empty);",
+              "// Phương thức mặc định đã seed",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/payments/methods?name=X', method: 'POST' }, (e, r) => {",
+              "  pm.test('Gọi thiếu JWT bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/payments/methods', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Thiếu tham số name bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -138,7 +176,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/payments/methods?name=TEST_METHOD",
+          "raw": "{{baseUrl}}/api/payments/methods?name=TEST_METHOD_{{$timestamp}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -150,7 +188,7 @@
           "query": [
             {
               "key": "name",
-              "value": "TEST_METHOD",
+              "value": "TEST_METHOD_{{$timestamp}}",
               "disabled": false
             }
           ]
@@ -166,9 +204,23 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-04 (FR-PAY-02 · BR-26).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "// Chữ ký giả (<ky_bang_khoa_thu_local>) nên IPN phải từ chối, không được xác nhận thanh toán",
+              "pm.test('API-PAY-04 HTTP 200 (VNPay IPN trả JSON RspCode)', () => pm.response.to.have.status(200));",
+              "pm.test('Chữ ký giả bị từ chối: RspCode = 97, không phải 00', () => {",
+              "  const b = J();",
+              "  pm.expect(b).to.have.property('RspCode');",
+              "  pm.expect(b.RspCode).to.not.eql('00');",
+              "  pm.expect(b.RspCode).to.eql('97');",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId'), method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Đơn KHÔNG bị chuyển sang PAID bởi IPN giả', () => pm.expect(r.json().status).to.not.eql('PAID'));",
+              "});",
+              "console.log('PHÂN LOẠI: VNPay IPN = MÔ PHỎNG (khóa thử local, không phải Sandbox)');"
             ]
           }
         }
@@ -226,9 +278,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-05 (FR-PAY-02 · BR-26).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "// Request này đã tắt tự chuyển hướng (followRedirects=false) để xem phản hồi gốc",
+              "pm.test('API-PAY-05 VNPay return chuyển hướng 302', () => pm.response.to.have.status(302));",
+              "pm.test('Có header Location về trang kết quả thanh toán', () => {",
+              "  const loc = pm.response.headers.get('Location');",
+              "  pm.expect(loc, 'Location').to.be.a('string').and.not.empty;",
+              "  pm.expect(loc).to.include('vnp_TxnRef=');",
+              "});",
+              "pm.test('Không lộ stack trace trong body', () => pm.expect(pm.response.text()).to.not.match(/Exception|at com\\./));",
+              "console.log('PHÂN LOẠI: VNPay return = MÔ PHỎNG (khóa thử local)');"
             ]
           }
         }
@@ -276,6 +338,9 @@
           ]
         },
         "description": "- **Mã API:** API-PAY-05\n- **SRS (FR / BR):** FR-PAY-02 · BR-26\n- **Quyền:** Public (permitAll trong SecurityConfig)\n- **Profile & ENV:** Mặc định · ENV-08\n- **Lưu ý:** Tắt tự chuyển hướng để kiểm tra phản hồi ban đầu.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
       }
     },
     {
@@ -286,9 +351,19 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-06 (FR-PAY-02 · BR-26).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "// Cổng thanh toán redirect trình duyệt người dùng, không mang JWT; endpoint này phải truy cập được khi thiếu Authorization.",
+              "pm.test('API-PAY-06 MoMo return truy cập được khi không có JWT (không phải 401/403)', () => {",
+              "  pm.expect(pm.response.code, 'HTTP ' + pm.response.code).to.not.be.oneOf([401, 403]);",
+              "});",
+              "pm.test('MoMo return chuyển hướng 302 với Location', () => {",
+              "  pm.response.to.have.status(302);",
+              "  pm.expect(pm.response.headers.get('Location')).to.be.a('string').and.not.empty;",
+              "});",
+              "console.log('PHÂN LOẠI: MoMo return = MÔ PHỎNG | HTTP', pm.response.code, '(ghi bằng chứng nếu 401/403: SecurityConfig thiếu permitAll /momo/**)');"
             ]
           }
         }
@@ -326,6 +401,9 @@
           ]
         },
         "description": "- **Mã API:** API-PAY-06\n- **SRS (FR / BR):** FR-PAY-02 · BR-26\n- **Quyền:** Authenticated (CẢNH BÁO: không có permitAll cho /momo/** trong SecurityConfig)\n- **Profile & ENV:** Mặc định · ENV-09\n- **Lưu ý:** Đối chiếu quyền truy cập khi thiếu JWT.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
       }
     },
     {
@@ -336,9 +414,24 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-07 (FR-PAY-02 · BR-26).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "// IPN MoMo là server-to-server, không có JWT; chữ ký giả phải bị từ chối nhưng endpoint phải tới được.",
+              "pm.test('API-PAY-07 MoMo notify tới được khi không có JWT (không phải 401/403)', () => {",
+              "  pm.expect(pm.response.code, 'HTTP ' + pm.response.code).to.not.be.oneOf([401, 403]);",
+              "});",
+              "pm.test('Chữ ký giả không được xác nhận thành công', () => {",
+              "  const b = J() || {};",
+              "  pm.expect(String(b.RspCode || b.resultCode || '')).to.not.eql('00');",
+              "  pm.expect(String(b.RspCode || b.resultCode || '')).to.not.eql('0');",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId'), method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Đơn KHÔNG bị chuyển sang PAID bởi notify giả', () => pm.expect(r.json().status).to.not.eql('PAID'));",
+              "});",
+              "console.log('PHÂN LOẠI: MoMo notify = MÔ PHỎNG (signature giả)');"
             ]
           }
         }
@@ -383,9 +476,31 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-08 (FR-INV-01 · BR-26, BR-28, BR-29).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có orderId hợp lệ (cần chạy collection 05 trước)', () => pm.expect(String(pm.environment.get('orderId')), 'orderId').to.match(/^\\d+$/));",
+              "",
+              "pm.test('API-PAY-08 HTTP 200 (tạo hóa đơn)', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "pm.test('Hóa đơn có id, orderId đúng, totalAmount', () => {",
+              "  pm.expect(b.id).to.be.a('number');",
+              "  pm.expect(String(b.orderId)).to.eql(String(pm.environment.get('orderId')));",
+              "  pm.expect(Number(b.totalAmount)).to.be.a('number').and.not.NaN;",
+              "});",
+              "pm.test('Tổng hóa đơn == tổng đơn hàng lúc tạo (BR-26)', () => {",
+              "  pm.expect(Number(b.totalAmount)).to.eql(Number(pm.environment.get('orderTotalAtCreate')));",
+              "});",
+              "if (b.id) pm.environment.set('invoiceId', String(b.id));",
+              "// Tạo hóa đơn cho đơn không tồn tại bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/invoices?orderId=99999999', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Đơn không tồn tại bị từ chối (400)', () => pm.expect(r.code).to.eql(400));",
+              "});",
+              "// Seller không phải chủ đơn không được tạo hóa đơn",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/invoices?orderId=' + pm.environment.get('orderId'), method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken') } }, (e, r) => {",
+              "  pm.test('Người không sở hữu đơn không tạo được hóa đơn (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -431,9 +546,16 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-09 (FR-INV-01 · BR-28).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có invoiceId (chạy API-PAY-08 trước)', () => pm.expect(pm.environment.get('invoiceId'), 'invoiceId').to.be.ok);",
+              "pm.test('API-PAY-09 xóa hóa đơn: HTTP 204', () => pm.response.to.have.status(204));",
+              "pm.test('Body rỗng', () => pm.expect(pm.response.text()).to.eql(''));",
+              "// Xóa lần hai phải báo lỗi",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/invoices/' + pm.environment.get('invoiceId'), method: 'DELETE',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Xóa lần hai bị từ chối (400)', () => pm.expect(r.code).to.eql(400));",
+              "});"
             ]
           }
         }
@@ -468,9 +590,27 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-10 (FR-VOU-01 · BR-20, BR-21).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-PAY-10 HTTP 200 (không cần JWT)', () => pm.response.to.have.status(200));",
+              "const list = J();",
+              "pm.test('Trả về mảng voucher còn hiệu lực', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+              "pm.test('Có đủ 4 mã seed KCPM10, KCPM20K, KCPM15, KCPM30K', () => {",
+              "  const codes = list.map(v => v.code);",
+              "  ['KCPM10', 'KCPM20K', 'KCPM15', 'KCPM30K'].forEach(c => pm.expect(codes, c).to.include(c));",
+              "});",
+              "pm.test('Mọi voucher: isActive, usedCount <= usageLimit, endDate sau hiện tại', () => {",
+              "  list.forEach(v => {",
+              "    pm.expect(v.isActive, v.code).to.eql(true);",
+              "    if (v.usageLimit != null) pm.expect(v.usedCount, v.code).to.be.at.most(v.usageLimit);",
+              "    if (v.endDate) pm.expect(new Date(v.endDate).getTime(), v.code).to.be.above(Date.now());",
+              "  });",
+              "});",
+              "pm.test('Mã voucher viết hoa (code == code.toUpperCase())', () => list.forEach(v => pm.expect(v.code).to.eql(v.code.toUpperCase())));",
+              "// Lưu danh mục để các request sau tính mức giảm kỳ vọng",
+              "const cat = {};",
+              "list.forEach(v => cat[v.code] = { type: v.discountType, value: v.discountValue, min: v.minOrderAmount, max: v.maxDiscount, used: v.usedCount, id: v.id });",
+              "pm.environment.set('voucherCatalog', JSON.stringify(cat));"
             ]
           }
         }
@@ -500,9 +640,50 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-11 (FR-VOU-01, FR-VOU-02 · BR-20, BR-21, BR-22, BR-23).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "const code = pm.variables.get('voucherCode');",
+              "const amount = 200000;",
+              "const cat = JSON.parse(pm.environment.get('voucherCatalog') || '{}')[String(code).toUpperCase()];",
+              "const expected = (v, a) => {",
+              "  if (v.min != null && a < Number(v.min)) return 0;",
+              "  let d = v.type === 'PERCENTAGE' ? a * Number(v.value) / 100 : Number(v.value);",
+              "  if (v.type === 'PERCENTAGE' && v.max != null) d = Math.min(d, Number(v.max));",
+              "  return Math.min(d, a);",
+              "};",
+              "pm.test('Đã có voucherCatalog (chạy API-PAY-10 trước)', () => pm.expect(cat, 'catalog ' + code).to.be.ok);",
+              "const b = J() || {};",
+              "if (pm.response.code === 200) {",
+              "  pm.test('API-PAY-11 HTTP 200 và trả về voucher', () => { pm.expect(b.code).to.eql(String(code).toUpperCase()); });",
+              "  pm.test('Mức giảm (discountValue trong phản hồi) khớp công thức % hoặc cố định, có trần maxDiscount', () => {",
+              "    pm.expect(Number(b.discountValue)).to.eql(expected(cat, amount));",
+              "  });",
+              "} else {",
+              "  pm.test('API-PAY-11 HTTP 200', () => pm.response.to.have.status(200));",
+              "}",
+              "// 3.5 voucher viết thường",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/validate?code=' + String(code).toLowerCase() + '&orderAmount=' + amount, method: 'POST' }, (e, r) => {",
+              "  pm.test('Mã viết THƯỜNG cho kết quả giống mã viết HOA (validate chuẩn hóa)', () => {",
+              "    pm.expect(r.code, 'lowercase HTTP').to.eql(200);",
+              "    pm.expect(r.json().code).to.eql(String(code).toUpperCase());",
+              "  });",
+              "});",
+              "// Dưới ngưỡng tối thiểu bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/validate?code=' + code + '&orderAmount=1000', method: 'POST' }, (e, r) => {",
+              "  pm.test('Đơn dưới giá trị tối thiểu bị từ chối (400)', () => {",
+              "    pm.expect(r.code).to.eql(400);",
+              "    pm.expect(r.json().message).to.be.a('string').and.not.empty;",
+              "  });",
+              "});",
+              "// Mã không tồn tại",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/validate?code=KHONGTONTAI&orderAmount=' + amount, method: 'POST' }, (e, r) => {",
+              "  pm.test('Mã không tồn tại bị từ chối (400)', () => pm.expect(r.code).to.eql(400));",
+              "});",
+              "// validate không được tiêu hao lượt dùng",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/available', method: 'GET' }, (e, r) => {",
+              "  const v = r.json().find(x => x.code === String(code).toUpperCase());",
+              "  pm.test('validate không làm tăng usedCount', () => pm.expect(v.usedCount).to.eql(cat.used));",
+              "});"
             ]
           }
         }
@@ -544,9 +725,50 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-12 (FR-VOU-01 · BR-20).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-PAY-12 HTTP 200 (Seller tạo voucher)', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "const code = pm.variables.get('newVoucherCode');",
+              "pm.test('Voucher có id, code đúng, PERCENTAGE 10%, min 100000, max 50000, usedCount = 0', () => {",
+              "  pm.expect(b.id).to.be.a('number');",
+              "  pm.expect(b.code).to.eql(code);",
+              "  pm.expect(b.discountType).to.eql('PERCENTAGE');",
+              "  pm.expect(Number(b.discountValue)).to.eql(10);",
+              "  pm.expect(Number(b.minOrderAmount)).to.eql(100000);",
+              "  pm.expect(Number(b.maxDiscount)).to.eql(50000);",
+              "  pm.expect(b.usedCount).to.eql(0);",
+              "  pm.expect(b.isActive).to.eql(true);",
+              "});",
+              "if (b.id) { pm.environment.set('voucherId', String(b.id)); pm.environment.set('newVoucherCode', code); }",
+              "// Trùng mã bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken'), 'Content-Type': 'application/json' },",
+              "  body: { mode: 'raw', raw: pm.request.body.raw } }, (e, r) => {",
+              "  pm.test('Tạo trùng mã bị từ chối (400)', () => pm.expect(r.code).to.eql(400));",
+              "});",
+              "// 3.5: trùng mã nhưng khác hoa/thường vẫn phải bị từ chối (duplicate check đang case-sensitive?)",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken'), 'Content-Type': 'application/json' },",
+              "  body: { mode: 'raw', raw: pm.request.body.raw.replace(code, code.toLowerCase()) } }, (e, r) => {",
+              "  pm.test('Trùng mã khác hoa/thường bị từ chối (400)', () => pm.expect(r.code, 'HTTP ' + r.code).to.eql(400));",
+              "});",
+              "// Buyer không có quyền Seller",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers', method: 'POST',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken'), 'Content-Type': 'application/json' },",
+              "  body: { mode: 'raw', raw: pm.request.body.raw.replace(code, code + 'B') } }, (e, r) => {",
+              "  pm.test('Buyer (không phải Seller) tạo voucher bị từ chối (4xx)', () => pm.expect(r.code, 'HTTP ' + r.code).to.be.within(400, 499));",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Mã riêng cho lần chạy này, tránh trùng khi chạy lại (RISK-08)",
+              "pm.variables.set('newVoucherCode', 'M2T' + Date.now().toString(36).toUpperCase());"
             ]
           }
         }
@@ -576,7 +798,7 @@
         "description": "- **Mã API:** API-PAY-12\n- **SRS (FR / BR):** FR-VOU-01 · BR-20\n- **Quyền:** Authenticated (JWT — kiểm tra vai trò Seller trong service)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã dùng ở seed 11.6 · M2 dùng mã riêng test RISK-08\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"code\": \"M2TEST10\",\n  \"description\": \"Voucher test M2\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10,\n  \"minOrderAmount\": 100000,\n  \"maxDiscount\": 50000,\n  \"usageLimit\": 20,\n  \"startDate\": \"2026-12-15T00:00:00Z\",\n  \"endDate\": \"2027-03-15T23:59:59Z\"\n}",
+          "raw": "{\n  \"code\": \"{{newVoucherCode}}\",\n  \"description\": \"Voucher test M2\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10,\n  \"minOrderAmount\": 100000,\n  \"maxDiscount\": 50000,\n  \"usageLimit\": 20,\n  \"startDate\": \"2026-12-15T00:00:00Z\",\n  \"endDate\": \"2027-03-15T23:59:59Z\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -593,9 +815,22 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-13 (FR-VOU-01 · BR-20).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-PAY-13 HTTP 200', () => pm.response.to.have.status(200));",
+              "const list = J();",
+              "pm.test('Trả về mảng voucher của Seller', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+              "pm.test('Mọi voucher thuộc cùng một sellerId', () => {",
+              "  const ids = [...new Set(list.map(v => v.sellerId))];",
+              "  pm.expect(ids.length).to.eql(1);",
+              "});",
+              "pm.test('Có voucher vừa tạo (voucherId)', () => {",
+              "  pm.expect(list.map(v => String(v.id))).to.include(String(pm.environment.get('voucherId')));",
+              "});",
+              "pm.test('Có voucher seed của Seller này (KCPM10/KCPM20K hoặc KCPM15/KCPM30K)', () => {",
+              "  const codes = list.map(v => v.code);",
+              "  pm.expect(codes.some(c => ['KCPM10','KCPM20K','KCPM15','KCPM30K'].includes(c))).to.eql(true);",
+              "});"
             ]
           }
         }
@@ -630,9 +865,41 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-PAY-14 (FR-VOU-01 · BR-20).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('Đã có voucherId (chạy API-PAY-12 trước)', () => pm.expect(pm.environment.get('voucherId'), 'voucherId').to.be.ok);",
+              "pm.test('API-PAY-14 HTTP 200 và message xác nhận', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(J().message).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/my-vouchers', method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken') } }, (e, r) => {",
+              "  pm.test('Voucher đã xóa không còn trong my-vouchers', () => {",
+              "    pm.expect(r.json().map(v => String(v.id))).to.not.include(String(pm.environment.get('voucherId')));",
+              "  });",
+              "});",
+              "// Xóa lần hai",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/' + pm.environment.get('voucherId'), method: 'DELETE',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken') } }, (e, r) => {",
+              "  pm.test('Xóa lần hai bị từ chối (400)', () => pm.expect(r.code).to.eql(400));",
+              "});",
+              "// Quyền: Buyer (không phải chủ voucher) đã thử xóa trước khi Seller xóa (xem pre-request)",
+              "pm.test('Người không phải chủ voucher không xóa được (HTTP ' + pm.environment.get('buyerDeleteVoucherStatus') + ')', () => {",
+              "  pm.expect(Number(pm.environment.get('buyerDeleteVoucherStatus'))).to.be.within(400, 499);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Buyer thử xóa voucher của Seller TRƯỚC khi Seller xóa thật; voucher phải còn nguyên",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/vouchers/' + pm.variables.get('voucherId'), method: 'DELETE',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.environment.set('buyerDeleteVoucherStatus', String(r ? r.code : 0));",
+              "});"
             ]
           }
         }
@@ -657,6 +924,40 @@
           ]
         },
         "description": "- **Mã API:** API-PAY-14\n- **SRS (FR / BR):** FR-VOU-01 · BR-20\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Dùng voucher tạo riêng cho test xóa\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "voucherCode",
+      "value": "KCPM10"
+    },
+    {
+      "key": "toDistrictId",
+      "value": "1542"
+    },
+    {
+      "key": "toWardCode",
+      "value": "21012"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Giá trị mặc định nếu environment chưa có (environment luôn được ưu tiên nếu đã đặt)",
+          "const defs = { productId: '1', voucherCode: 'KCPM10', toDistrictId: '1542', toWardCode: '21012' };",
+          "Object.keys(defs).forEach(k => {",
+          "  const cur = pm.environment.get(k);",
+          "  if (cur === undefined || cur === null || cur === '') pm.environment.set(k, defs[k]);",
+          "});"
+        ]
       }
     }
   ]
