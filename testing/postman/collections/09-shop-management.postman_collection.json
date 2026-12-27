@@ -48,34 +48,22 @@
             {
               "key": "idCardFront",
               "type": "file",
-              "src": [
-                "",
-                "/C:/Users/ADMIN/OneDrive/Ảnh/Screenshots/Screenshot 2026-12-20 032117.png"
-              ]
+              "src": []
             },
             {
               "key": "idCardBack",
               "type": "file",
-              "src": [
-                "",
-                "/C:/Users/ADMIN/OneDrive/Ảnh/Screenshots/Screenshot 2026-12-20 032117.png"
-              ]
+              "src": []
             },
             {
               "key": "businessLicense",
               "type": "file",
-              "src": [
-                "",
-                "/C:/Users/ADMIN/OneDrive/Ảnh/Screenshots/Screenshot 2026-12-20 032117.png"
-              ]
+              "src": []
             },
             {
               "key": "foodSafetyDocument",
               "type": "file",
-              "src": [
-                "",
-                "/C:/Users/ADMIN/OneDrive/Ảnh/Screenshots/Screenshot 2026-12-20 032117.png"
-              ]
+              "src": []
             }
           ]
         },
@@ -358,10 +346,7 @@
             {
               "key": "file",
               "type": "file",
-              "src": [
-                "",
-                "/C:/Users/ADMIN/OneDrive/Ảnh/Screenshots/Screenshot 2026-12-20 032117.png"
-              ]
+              "src": []
             }
           ]
         },
