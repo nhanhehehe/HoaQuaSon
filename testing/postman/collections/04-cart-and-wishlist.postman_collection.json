@@ -10,13 +10,32 @@
       "name": "API-CART-01 - GET /api/cart/items",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get(\"productId\")) {",
+              "    pm.environment.set(\"productId\", \"1\");",
+              "}"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-01 (FR-CART-01 · BR-11, BR-13).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về danh sách giỏ hàng dạng mảng đủ cấu trúc\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    if (data.length > 0) {",
+              "        pm.expect(data[0]).to.include.all.keys(\"productId\", \"productName\", \"price\", \"quantity\", \"sellerId\");",
+              "    }",
+              "});"
             ]
           }
         }
@@ -40,7 +59,39 @@
             "items"
           ]
         },
-        "description": "- **Mã API:** API-CART-01\n- **SRS (FR / BR):** FR-CART-01 · BR-11, BR-13\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-10)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-01\n- **SRS (FR / BR):** FR-CART-01 · BR-11, BR-13\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-10). Pre-request tự đặt `productId=1` nếu Environment chưa có biến này."
+      }
+    },
+    {
+      "name": "API-CART-01 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-01 (Negative)\n- **SRS (FR / BR):** FR-CART-01\n- **Quyền:** Authenticated (JWT)\n- **Kịch bản:** Gọi xem giỏ hàng không kèm header `Authorization`, kỳ vọng HTTP `401`."
       }
     },
     {
@@ -51,9 +102,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-02 (FR-CART-02 · BR-11, BR-13, BR-14).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Thêm sản phẩm vào giỏ hàng thành công\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
@@ -85,7 +141,418 @@
             }
           ]
         },
-        "description": "- **Mã API:** API-CART-02\n- **SRS (FR / BR):** FR-CART-02 · BR-11, BR-13, BR-14\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-02\n- **SRS (FR / BR):** FR-CART-02 · BR-11, BR-13, BR-14\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+      }
+    },
+    {
+      "name": "API-CART-02 [Happy] Update quantity to 3 on same row (BR-13)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cập nhật số lượng giỏ hàng thành công\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/{{productId}}?quantity=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "{{productId}}"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "3",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Happy)\n- **SRS (FR / BR):** FR-CART-02 · BR-13\n- **Kịch bản:** Cập nhật cùng `productId` từ `quantity=1` lên `quantity=3` để kiểm tra ghi đè trên cùng 1 dòng (không tạo dòng trùng)."
+      }
+    },
+    {
+      "name": "API-CART-01 [Verify] Cart shows single row with quantity=3 (BR-13)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Chỉ có 1 dòng duy nhất cho productId với quantity=3 (BR-13)\", () => {",
+              "    const data = pm.response.json();",
+              "    const pid = Number(pm.environment.get(\"productId\"));",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    const matches = data.filter((item) => item.productId === pid);",
+              "    pm.expect(matches).to.have.lengthOf(1);",
+              "    pm.expect(matches[0].quantity).to.eql(3);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-01 (Verify)\n- **SRS (FR / BR):** FR-CART-01, FR-CART-02 · BR-13\n- **Kịch bản:** Đọc lại giỏ hàng để xác nhận side-effect sau `API-CART-02`: chỉ có 1 dòng cho `productId` và `quantity === 3`."
+      }
+    },
+    {
+      "name": "API-CART-01 [Isolation] buyer02 cart is independent from buyer01 (BR-13)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const email = pm.environment.get(\"buyer02Email\");",
+              "const password = pm.environment.get(\"buyer02Password\");",
+              "if (!pm.environment.get(\"buyer02Token\")) {",
+              "    if (email && password) {",
+              "        pm.sendRequest({",
+              "            url: pm.environment.get(\"baseUrl\") + \"/api/user/auth/login\",",
+              "            method: \"POST\",",
+              "            header: { \"Content-Type\": \"application/json\" },",
+              "            body: { mode: \"raw\", raw: JSON.stringify({ email, password }) }",
+              "        }, (err, res) => {",
+              "            if (!err && res.code === 200) {",
+              "                const body = res.json();",
+              "                const token = (body.token && body.token.access) || body.accessToken || \"\";",
+              "                if (token) {",
+              "                    pm.environment.set(\"buyer02Token\", token);",
+              "                }",
+              "            }",
+              "        });",
+              "    } else if (pm.environment.get(\"sellerToken\")) {",
+              "        pm.environment.set(\"buyer02Token\", pm.environment.get(\"sellerToken\"));",
+              "    }",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Giỏ hàng tài khoản thứ hai độc lập với buyer01 (BR-13)\", () => {",
+              "    const data = pm.response.json();",
+              "    const pid = Number(pm.environment.get(\"productId\"));",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    const leaked = data.filter((item) => item.productId === pid && item.quantity === 3);",
+              "    pm.expect(leaked).to.have.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyer02Token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-01 (Isolation)\n- **SRS (FR / BR):** FR-CART-01 · BR-13\n- **Kịch bản:** Tự động đăng nhập `buyer02` (nếu có `buyer02Email`/`buyer02Password`, fallback `sellerToken`) và xác nhận giỏ hàng không bị lẫn sản phẩm vừa thêm của `buyer01`."
+      }
+    },
+    {
+      "name": "API-CART-02 [Negative] Quantity = 0 rejected (BR-14)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request khi quantity=0 (BR-14)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/{{productId}}?quantity=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "{{productId}}"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "0",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Negative)\n- **SRS (FR / BR):** FR-CART-02 · BR-14\n- **Kịch bản:** Truyền `quantity=0`, kỳ vọng HTTP `400` kèm thông báo lỗi."
+      }
+    },
+    {
+      "name": "API-CART-02 [Negative] Negative quantity (-2) rejected (BR-14)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request khi quantity=-2 (BR-14)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/{{productId}}?quantity=-2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "{{productId}}"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "-2",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Negative)\n- **SRS (FR / BR):** FR-CART-02 · BR-14\n- **Kịch bản:** Truyền `quantity=-2`, kỳ vọng HTTP `400` kèm thông báo lỗi."
+      }
+    },
+    {
+      "name": "API-CART-02 [Negative] Seller cannot add own product (BR-14)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request khi Seller tự thêm sản phẩm của shop mình (BR-14)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Thông báo lỗi đúng nghiệp vụ không thể mua sản phẩm của chính shop mình\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.include(\"không thể mua sản phẩm của chính shop mình\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{sellerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/1?quantity=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "1"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "1",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Negative)\n- **SRS (FR / BR):** FR-CART-02 · BR-14\n- **Kịch bản:** `seller01` thêm sản phẩm `id=1` (thuộc chính `seller01`) vào giỏ hàng, kỳ vọng bị từ chối HTTP `400`."
+      }
+    },
+    {
+      "name": "API-CART-02 [Negative] Non-existent productId (999999)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối productId không tồn tại (400/404)\", () => {",
+              "    pm.expect([400, 404]).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/999999?quantity=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "999999"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "1",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Negative)\n- **SRS (FR / BR):** FR-CART-02\n- **Kịch bản:** Thêm `productId=999999` không tồn tại vào giỏ, kỳ vọng HTTP `400` hoặc `404`."
+      }
+    },
+    {
+      "name": "API-CART-02 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/{{productId}}?quantity=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "{{productId}}"
+          ],
+          "query": [
+            {
+              "key": "quantity",
+              "value": "1",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-CART-02 (Negative)\n- **SRS (FR / BR):** FR-CART-02\n- **Kịch bản:** Gọi thêm giỏ hàng không kèm header `Authorization`, kỳ vọng HTTP `401`."
       }
     },
     {
@@ -96,9 +563,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-03 (FR-CART-03 · BR-13).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Xoá sản phẩm khỏi giỏ hàng thành công\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
@@ -123,7 +595,95 @@
             "{{productId}}"
           ]
         },
-        "description": "- **Mã API:** API-CART-03\n- **SRS (FR / BR):** FR-CART-03 · BR-13\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-03\n- **SRS (FR / BR):** FR-CART-03 · BR-13\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+      }
+    },
+    {
+      "name": "API-CART-03 [Verify] Deleted item removed from cart (FR-CART-03)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Sản phẩm đã xoá không còn trong giỏ hàng (FR-CART-03)\", () => {",
+              "    const data = pm.response.json();",
+              "    const pid = Number(pm.environment.get(\"productId\"));",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    const matches = data.filter((item) => item.productId === pid);",
+              "    pm.expect(matches).to.have.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-03 (Verify)\n- **SRS (FR / BR):** FR-CART-03 · BR-13\n- **Kịch bản:** Đọc lại giỏ hàng để xác nhận dòng đã xoá không còn tồn tại."
+      }
+    },
+    {
+      "name": "API-CART-03 [Negative] Delete item not in cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối xoá sản phẩm không có trong giỏ (400/404)\", () => {",
+              "    pm.expect([400, 404]).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/cart/items/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cart",
+            "items",
+            "{{productId}}"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-03 (Negative)\n- **SRS (FR / BR):** FR-CART-03\n- **Kịch bản:** Xoá lặp `productId` vừa xoá khỏi giỏ, kỳ vọng HTTP `400` hoặc `404` kèm thông báo lỗi."
       }
     },
     {
@@ -134,9 +694,17 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-04 (FR-WISH-01 · BR-12).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về danh sách yêu thích dạng mảng đủ cấu trúc\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    if (data.length > 0) {",
+              "        pm.expect(data[0]).to.include.all.keys(\"id\", \"productId\", \"productName\", \"price\");",
+              "    }",
+              "});"
             ]
           }
         }
@@ -159,7 +727,38 @@
             "wishlist"
           ]
         },
-        "description": "- **Mã API:** API-CART-04\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-04\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+      }
+    },
+    {
+      "name": "API-CART-04 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-04 (Negative)\n- **SRS (FR / BR):** FR-WISH-01\n- **Kịch bản:** Gọi xem danh sách yêu thích không kèm header `Authorization`, kỳ vọng HTTP `401`."
       }
     },
     {
@@ -170,9 +769,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-05 (FR-WISH-01 · BR-12).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Thêm vào danh sách yêu thích thành công\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
@@ -196,26 +800,31 @@
             "{{productId}}"
           ]
         },
-        "description": "- **Mã API:** API-CART-05\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-05\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
       }
     },
     {
-      "name": "API-CART-06 - DELETE /api/wishlist/{productId}",
+      "name": "API-CART-05 [Edge] Add duplicate product to wishlist (idempotent)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-06 (FR-WISH-01 · BR-12).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Báo sản phẩm đã có trong danh sách yêu thích\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.include(\"đã có trong danh sách yêu thích\");",
+              "});"
             ]
           }
         }
       ],
       "request": {
-        "method": "DELETE",
+        "method": "POST",
         "header": [
           {
             "key": "Authorization",
@@ -233,20 +842,25 @@
             "{{productId}}"
           ]
         },
-        "description": "- **Mã API:** API-CART-06\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-05 (Edge)\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Kịch bản:** Gọi thêm lặp cùng `productId` vào wishlist, xác nhận xử lý idempotent không tạo bản ghi trùng."
       }
     },
     {
-      "name": "API-CART-07 - GET /api/wishlist/check/{productId}",
+      "name": "API-CART-07 [Verify] inWishlist = true after POST (FR-WISH-01)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-CART-07 (FR-WISH-01 · BR-12).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"inWishlist === true sau khi thêm (FR-WISH-01)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.inWishlist).to.eql(true);",
+              "});"
             ]
           }
         }
@@ -271,7 +885,222 @@
             "{{productId}}"
           ]
         },
-        "description": "- **Mã API:** API-CART-07\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-CART-07 (Verify)\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Kịch bản:** Kiểm tra trạng thái yêu thích trả `inWishlist: true` sau `API-CART-05`."
+      }
+    },
+    {
+      "name": "API-CART-04 [Verify] Wishlist contains single entry for productId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Chỉ tồn tại đúng 1 bản ghi cho productId (không trùng sau POST lặp)\", () => {",
+              "    const data = pm.response.json();",
+              "    const pid = Number(pm.environment.get(\"productId\"));",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    const matches = data.filter((item) => item.productId === pid);",
+              "    pm.expect(matches).to.have.lengthOf(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-04 (Verify)\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Kịch bản:** Đọc lại wishlist để xác nhận có đúng 1 bản ghi cho `productId` dù đã POST 2 lần."
+      }
+    },
+    {
+      "name": "API-CART-07 [Isolation] buyer02 check returns inWishlist = false (BR-12)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"buyer02 không thấy productId của buyer01 trong wishlist (BR-12)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.inWishlist).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyer02Token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist/check/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "check",
+            "{{productId}}"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-07 (Isolation)\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Kịch bản:** Dùng `buyer02Token` kiểm tra cùng `productId`, kỳ vọng `inWishlist: false` (cô lập giữa 2 tài khoản)."
+      }
+    },
+    {
+      "name": "API-CART-05 [Negative] Non-existent productId (999999)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối productId không tồn tại (400/404)\", () => {",
+              "    pm.expect([400, 404]).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "999999"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-05 (Negative)\n- **SRS (FR / BR):** FR-WISH-01\n- **Kịch bản:** Thêm `productId=999999` không tồn tại vào wishlist, kỳ vọng HTTP `400` hoặc `404`."
+      }
+    },
+    {
+      "name": "API-CART-06 - DELETE /api/wishlist/{productId}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Xoá sản phẩm khỏi danh sách yêu thích thành công\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "{{productId}}"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-06\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+      }
+    },
+    {
+      "name": "API-CART-07 - GET /api/wishlist/check/{productId}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về inWishlist === false sau khi xoá ở API-CART-06 (FR-WISH-01)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"inWishlist\").that.is.a(\"boolean\");",
+              "    pm.expect(data.inWishlist).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{buyerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/wishlist/check/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "wishlist",
+            "check",
+            "{{productId}}"
+          ]
+        },
+        "description": "- **Mã API:** API-CART-07\n- **SRS (FR / BR):** FR-WISH-01 · BR-12\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Kiểm tra side-effect của `API-CART-06`, xác nhận `inWishlist === false`."
       }
     }
   ]

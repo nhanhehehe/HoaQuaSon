@@ -2,702 +2,4399 @@
   "info": {
     "_postman_id": "hqs-08-reviews-and-returns",
     "name": "Hoa Qua Son - 08 Reviews & Returns (3.8)",
-    "description": "TV3 · Tiến · 16 API\n\nChuẩn bị đơn đã hoàn tất. Kiểm tra điều kiện đánh giá, thời điểm xác nhận, bằng chứng và phản hồi của các bên.",
+    "description": "TV3 · Tiến · 16 API (API-REV-01..16)\n\nBộ kịch bản kiểm thử M2 đầy đủ cho Đánh giá, Media, Đổi trả & Khiếu nại.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "API-REV-01 - GET /api/reviews/products/{productId}",
-      "event": [
+      "name": "00 - Setup dữ liệu thử riêng",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-01 (FR-REV-01 · BR-35).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "products",
-            "{{productId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-01\n- **SRS (FR / BR):** FR-REV-01 · BR-35\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-02 - GET /api/reviews/products/{productId}/eligibility",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-02 (FR-REV-01 · BR-35).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/products/{{productId}}/eligibility",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "products",
-            "{{productId}}",
-            "eligibility"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-02\n- **SRS (FR / BR):** FR-REV-01 · BR-35\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** cần đơn FINISHED để kiểm chứng đủ điều kiện\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-03 - POST /api/reviews/products/{productId}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-03 (FR-REV-01 · BR-35, BR-36).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "products",
-            "{{productId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-03\n- **SRS (FR / BR):** FR-REV-01 · BR-35, BR-36\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** cần đơn FINISHED\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"rating\": 5,\n  \"content\": \"San pham tuoi ngon (test M2)\",\n  \"mediaUrls\": []\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "API-REV-04 - POST /api/reviews/products/{productId}/attachments",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-04 (FR-REV-01 · BR-35, BR-36).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/products/{{productId}}/attachments?rating=5&comment=Danh gia kem anh test M2",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "products",
-            "{{productId}}",
-            "attachments"
-          ],
-          "query": [
+          "name": "SETUP-08-00a - Login buyer01 (lam moi buyerToken)",
+          "event": [
             {
-              "key": "rating",
-              "value": "5",
-              "disabled": false
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login buyer01 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const tok = (j.token && j.token.access) || j.accessToken || (typeof j.token === 'string' ? j.token : null);",
+                  "pm.expect(tok).to.be.a('string').and.not.empty;",
+                  "pm.environment.set('buyerToken', tok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
             },
-            {
-              "key": "comment",
-              "value": "Danh gia kem anh test M2",
-              "disabled": false
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{buyer01Email}}\",\n  \"password\": \"{{buyer01Password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          ]
+          }
         },
-        "description": "- **Mã API:** API-REV-04\n- **SRS (FR / BR):** FR-REV-01 · BR-35, BR-36\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-05\n- **Lưu ý:** Dùng tệp thử và đối chiếu nội dung sau khi tải lại.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
+        {
+          "name": "SETUP-08-00b - Login seller01 (lam moi sellerToken)",
+          "event": [
             {
-              "key": "images",
-              "type": "file",
-              "src": [],
-              "disabled": false
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login seller01 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const tok = (j.token && j.token.access) || j.accessToken || (typeof j.token === 'string' ? j.token : null);",
+                  "pm.expect(tok).to.be.a('string').and.not.empty;",
+                  "pm.environment.set('sellerToken', tok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{seller01Email}}\",\n  \"password\": \"{{seller01Password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-00c - Login admin01 (lam moi adminToken)",
+          "event": [
             {
-              "key": "video",
-              "type": "file",
-              "src": [],
-              "disabled": true
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login admin01 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const tok = (j.token && j.token.access) || j.accessToken || (typeof j.token === 'string' ? j.token : null);",
+                  "pm.expect(tok).to.be.a('string').and.not.empty;",
+                  "pm.environment.set('adminToken', tok);"
+                ]
+              }
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "API-REV-05 - DELETE /api/reviews/products/{productId}/{reviewId}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-05 (FR-REV-01 · BR-35).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/products/{{productId}}/{{reviewId}}",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "api",
-            "reviews",
-            "products",
-            "{{productId}}",
-            "{{reviewId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-05\n- **SRS (FR / BR):** FR-REV-01 · BR-35\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-06 - GET /api/reviews/media",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-06 (FR-REV-01 · BR-36).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/media?url={{mediaUrl}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "media"
-          ],
-          "query": [
-            {
-              "key": "url",
-              "value": "{{mediaUrl}}",
-              "disabled": false
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-REV-06\n- **SRS (FR / BR):** FR-REV-01 · BR-36\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-05\n- **Lưu ý:** Đã kiểm chứng qua ST-05 (Bước 06)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-07 - GET /api/reviews/media/{filename}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-07 (FR-REV-01 · BR-36).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/reviews/media/{{mediaFilename}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reviews",
-            "media",
-            "{{mediaFilename}}"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-07\n- **SRS (FR / BR):** FR-REV-01 · BR-36\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-05\n- **Lưu ý:** Đã kiểm chứng qua ST-07 (fallback đĩa, Bước 06)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-08 - POST /api/returns",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-08 (FR-RET-01 · BR-33, BR-37, BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-08\n- **SRS (FR / BR):** FR-RET-01 · BR-33, BR-37, BR-38\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** cần đơn FINISHED có buyer_confirmed_at trong 24h\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"orderId\": 1,\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"San pham bi hu hong khi giao (test M2)\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 50000\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "API-REV-09 - GET /api/returns/my-requests",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-09 (FR-RET-01 · BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/my-requests",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "my-requests"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-09\n- **SRS (FR / BR):** FR-RET-01 · BR-38\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-10 - GET /api/returns/seller-requests",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-10 (FR-RET-02 · BR-38, BR-39).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{sellerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/seller-requests",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "seller-requests"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-10\n- **SRS (FR / BR):** FR-RET-02 · BR-38, BR-39\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-11 - GET /api/returns/{returnId}",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-11 (FR-RET-01, FR-RET-02 · BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/{{returnId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "{{returnId}}"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-11\n- **SRS (FR / BR):** FR-RET-01, FR-RET-02 · BR-38\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-12 - POST /api/returns/{returnId}/respond",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-12 (FR-RET-02 · BR-38, BR-39, BR-40).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{sellerToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/{{returnId}}/respond?action=ACCEPT",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "{{returnId}}",
-            "respond"
-          ],
-          "query": [
-            {
-              "key": "action",
-              "value": "ACCEPT",
-              "disabled": false
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-REV-12\n- **SRS (FR / BR):** FR-RET-02 · BR-38, BR-39, BR-40\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** kiểm tra Q03 hoàn tiền nội bộ\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"response\": \"Shop xac nhan hoan tien (test M2)\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "API-REV-13 - POST /api/returns/{returnId}/buyer-decision",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-13 (FR-RET-03 · BR-38, BR-39, BR-40).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/{{returnId}}/buyer-decision?action=ESCALATE",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "{{returnId}}",
-            "buyer-decision"
-          ],
-          "query": [
-            {
-              "key": "action",
-              "value": "ESCALATE",
-              "disabled": false
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-REV-13\n- **SRS (FR / BR):** FR-RET-03 · BR-38, BR-39, BR-40\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
-    },
-    {
-      "name": "API-REV-14 - POST /api/returns/evidence",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-14 (FR-RET-01 · BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/evidence",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "evidence"
-          ]
-        },
-        "description": "- **Mã API:** API-REV-14\n- **SRS (FR / BR):** FR-RET-01 · BR-38\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-05\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "files",
-              "type": "file",
-              "src": [],
-              "disabled": false
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
             },
-            {
-              "key": "file",
-              "type": "file",
-              "src": [],
-              "disabled": true
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin01Email}}\",\n  \"password\": \"{{admin01Password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "API-REV-15 - GET /api/returns/evidence/media",
-      "event": [
+          }
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-15 (FR-RET-01 · BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
+          "name": "SETUP-08-01 - Login buyer02 (non-owner test token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login buyer02 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const tok = (j.token && j.token.access) || j.accessToken || (typeof j.token === 'string' ? j.token : null);",
+                  "pm.expect(tok).to.be.a('string').and.not.empty;",
+                  "pm.environment.set('buyer02Token', tok);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{buyer02Email}}\",\n  \"password\": \"{{buyer02Password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-02 - Tao san pham thu rieng (bao toan seed P01-P12)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create test product 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const pid = j.productId || j.id || (j.data && (j.data.productId || j.data.id));",
+                  "pm.expect(pid).to.be.a('number');",
+                  "pm.environment.set('tv3ProductId', String(pid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "products",
+                  "value": "{\"productName\": \"Xoai thu TV3 M2\", \"price\": 50000, \"quantity\": 50, \"unitWeightGrams\": 500, \"totalStockWeightKg\": 25.0, \"shelfLifeDays\": 7, \"categoryId\": 1, \"description\": \"San pham thu rieng cho TV3 M2\", \"origin\": \"Dong Thap\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "publishToFacebook",
+                  "value": "false",
+                  "type": "text",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.1a - Tao don COD (Don COD cho Review)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRevId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.1b - Seller chuyen PREPARING (orderRevId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRevId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRevId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.1c - Seller chuyen SHIPPED (orderRevId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRevId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRevId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.1d - Buyer xac nhan FINISHED (orderRevId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRevId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRevId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.2a - Tao don COD (Don COD cho Return ACCEPT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRetAcceptId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.2b - Seller chuyen PREPARING (orderRetAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetAcceptId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.2c - Seller chuyen SHIPPED (orderRetAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetAcceptId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.2d - Buyer xac nhan FINISHED (orderRetAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRetAcceptId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRetAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.3a - Tao don COD (Don COD cho Return REJECT -> ACCEPT_REJECTION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRetRejectAcceptId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.3b - Seller chuyen PREPARING (orderRetRejectAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetRejectAcceptId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetRejectAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.3c - Seller chuyen SHIPPED (orderRetRejectAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetRejectAcceptId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetRejectAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.3d - Buyer xac nhan FINISHED (orderRetRejectAcceptId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRetRejectAcceptId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRetRejectAcceptId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.4a - Tao don COD (Don COD cho Return REJECT -> ESCALATE (Admin REFUND))",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRetEscalateId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.4b - Seller chuyen PREPARING (orderRetEscalateId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetEscalateId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetEscalateId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.4c - Seller chuyen SHIPPED (orderRetEscalateId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetEscalateId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetEscalateId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.4d - Buyer xac nhan FINISHED (orderRetEscalateId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRetEscalateId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRetEscalateId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.5a - Tao don COD (Don COD cho Return REJECT -> ESCALATE (Admin KEEP_REJECT))",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRetEscalate2Id', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.5b - Seller chuyen PREPARING (orderRetEscalate2Id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetEscalate2Id}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetEscalate2Id}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.5c - Seller chuyen SHIPPED (orderRetEscalate2Id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetEscalate2Id}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetEscalate2Id}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.5d - Buyer xac nhan FINISHED (orderRetEscalate2Id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRetEscalate2Id}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRetEscalate2Id}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.6a - Tao don COD (Don COD rieng cho test boundary refundAmount)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderRetBoundaryId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.6b - Seller chuyen PREPARING (orderRetBoundaryId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetBoundaryId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetBoundaryId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.6c - Seller chuyen SHIPPED (orderRetBoundaryId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderRetBoundaryId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderRetBoundaryId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.6d - Buyer xac nhan FINISHED (orderRetBoundaryId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Buyer FINISHED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderRetBoundaryId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderRetBoundaryId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.7a - Tao don COD (Don COD dung o SHIPPED de test negative & Q04)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create COD order 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const oid = j.id || j.orderId || (j.data && (j.data.id || j.data.orderId));",
+                  "pm.expect(oid).to.be.a('number');",
+                  "pm.environment.set('orderShippedId', String(oid));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{tv3ProductId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId=1484&toWardCode=1A0113",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "buy-now",
+                "create"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{tv3ProductId}}",
+                  "disabled": false
+                },
+                {
+                  "key": "quantity",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "paymentMethod",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "deliveryType",
+                  "value": "STANDARD",
+                  "disabled": false
+                },
+                {
+                  "key": "toDistrictId",
+                  "value": "1484",
+                  "disabled": false
+                },
+                {
+                  "key": "toWardCode",
+                  "value": "1A0113",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.7b - Seller chuyen PREPARING (orderShippedId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller PREPARING 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderShippedId}}/status?status=PREPARING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderShippedId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PREPARING",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "SETUP-08-03.7c - Seller chuyen SHIPPED (orderShippedId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seller SHIPPED 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderShippedId}}/status?status=SHIPPED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderShippedId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SHIPPED",
+                  "disabled": false
+                }
+              ]
+            }
           }
         }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/evidence/media?url={{mediaUrl}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "returns",
-            "evidence",
-            "media"
-          ],
-          "query": [
-            {
-              "key": "url",
-              "value": "{{mediaUrl}}",
-              "disabled": false
-            }
-          ]
-        },
-        "description": "- **Mã API:** API-REV-15\n- **SRS (FR / BR):** FR-RET-01 · BR-38\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-05\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
+      ]
     },
     {
-      "name": "API-REV-16 - GET /api/returns/evidence/media/{filename}",
-      "event": [
+      "name": "01 - Reviews & Media (API-REV-01..07)",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-REV-16 (FR-RET-01 · BR-38).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-            ]
+          "name": "API-REV-01 - GET /api/reviews/products/{productId} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "description": "- **Mã API:** API-REV-01\n- **SRS:** FR-REV-01 · BR-35\n- **Quyền:** Public (permitAll)"
+          }
+        },
+        {
+          "name": "API-REV-01 - [Negative] Product khong ton tai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404 or empty check', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-02 - GET /api/reviews/products/{productId}/eligibility (Happy du dieu kien)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Eligibility fields valid', () => {",
+                  "  pm.expect(j.canReview).to.eql(true);",
+                  "  pm.expect(j.finishedOrderCount).to.be.at.least(1);",
+                  "  pm.expect(j.remainingReviews).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/eligibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "eligibility"
+              ]
+            },
+            "description": "- **Mã API:** API-REV-02\n- **SRS:** FR-REV-01 · BR-35\n- **Quyền:** Authenticated (JWT)"
+          }
+        },
+        {
+          "name": "API-REV-02 - [Happy] Buyer02 chua mua hang (canReview=false)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Chua mua thi canReview=false', () => {",
+                  "  pm.expect(j.canReview).to.eql(false);",
+                  "  pm.expect(j.remainingReviews).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/eligibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "eligibility"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-02 - [Auth 401] Thieu token (SRS NFR-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Thieu JWT phai tra 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/eligibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "eligibility"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"No auth\",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - [Negative] Rating ngoai khoang 1..5 (rating=6)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 6,\n  \"comment\": \"Rating invalid\",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - [Negative] Noi dung rong (blank)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"   \",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - [Negative] Noi dung vuot 1000 ky tu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - [Negative] Buyer02 chua mua hang khong duoc danh gia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400/403', () => pm.expect(pm.response.code).to.be.oneOf([400, 403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Chua mua\",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-03 - POST /api/reviews/products/{productId} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Review data valid', () => {",
+                  "  pm.expect(j.id).to.be.a('number');",
+                  "  pm.expect(j.rating).to.eql(5);",
+                  "  pm.expect(j.comment || j.content).to.eql('San pham tuoi ngon (test M2)');",
+                  "});",
+                  "pm.environment.set('tv3ReviewId', String(j.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"San pham tuoi ngon (test M2)\",\n  \"mediaUrls\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-04 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/attachments?rating=5&comment=No+auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "attachments"
+              ],
+              "query": [
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "disabled": false
+                },
+                {
+                  "key": "comment",
+                  "value": "No+auth",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-04 - [Negative] Vuot qua 2 anh (3 anh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/attachments?rating=5&comment=Qua+2+anh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "attachments"
+              ],
+              "query": [
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "disabled": false
+                },
+                {
+                  "key": "comment",
+                  "value": "Qua+2+anh",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-04 - [Negative] Rating khong hop le (rating=0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/attachments?rating=0&comment=Rating+0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "attachments"
+              ],
+              "query": [
+                {
+                  "key": "rating",
+                  "value": "0",
+                  "disabled": false
+                },
+                {
+                  "key": "comment",
+                  "value": "Rating+0",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-04 - POST /api/reviews/products/{productId}/attachments (Happy 200 kem anh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Review attachment saved', () => {",
+                  "  pm.expect(j.id).to.be.a('number');",
+                  "  pm.expect(j.rating).to.eql(4);",
+                  "  pm.expect(j.mediaUrls).to.be.an('array').with.lengthOf(1);",
+                  "});",
+                  "pm.environment.set('tv3ReviewAttachId', String(j.id));",
+                  "pm.environment.set('tv3ReviewMediaUrl', j.mediaUrls[0]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/attachments?rating=4&comment=Danh+gia+kem+anh+test+M2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "attachments"
+              ],
+              "query": [
+                {
+                  "key": "rating",
+                  "value": "4",
+                  "disabled": false
+                },
+                {
+                  "key": "comment",
+                  "value": "Danh+gia+kem+anh+test+M2",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "video",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-06 - GET /api/reviews/media (Happy 200 doc lai anh vua upload)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type is image', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/media?url={{tv3ReviewMediaUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "{{tv3ReviewMediaUrl}}",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-06 - [Negative] Media URL khong ton tai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/media?url=http://local.r2.cloudflarestorage.com/hoaquason/not-found.png",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "http://local.r2.cloudflarestorage.com/hoaquason/not-found.png",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-07 - GET /api/reviews/media/{filename} (Negative file khong ton tai 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/media/non-existent-tv3-test.png",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "media",
+                "non-existent-tv3-test.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-05 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/{{tv3ReviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "{{tv3ReviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-05 - [Auth 403] Buyer02 xoa review cua Buyer01 (SRS BR-35)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Non-owner delete phai tra 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/{{tv3ReviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "{{tv3ReviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-05 - DELETE /api/reviews/products/{productId}/{reviewId} (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/{{tv3ReviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "{{tv3ReviewId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-05 - [Negative] Xoa review khong ton tai (999999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404 or 400', () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reviews/products/{{tv3ProductId}}/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "products",
+                "{{tv3ProductId}}",
+                "999999"
+              ]
+            }
           }
         }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/returns/evidence/media/{{mediaFilename}}",
-          "host": [
-            "{{baseUrl}}"
+      ]
+    },
+    {
+      "name": "02 - Returns & Evidence (API-REV-08..16)",
+      "item": [
+        {
+          "name": "API-REV-14 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
           ],
-          "path": [
-            "api",
-            "returns",
-            "evidence",
-            "media",
-            "{{mediaFilename}}"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
         },
-        "description": "- **Mã API:** API-REV-16\n- **SRS (FR / BR):** FR-RET-01 · BR-38\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-05\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-      }
+        {
+          "name": "API-REV-14 - [Negative] Vuot 3 anh bang chung (4 anh)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-14 - [Negative] Sai dinh dang tep (.txt)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-14 - POST /api/returns/evidence (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Evidence URLs returned', () => {",
+                  "  pm.expect(j.success).to.eql(true);",
+                  "  pm.expect(j.data.urls).to.be.an('array').with.lengthOf(1);",
+                  "});",
+                  "pm.environment.set('tv3EvidenceUrl', j.data.urls[0]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-15 - GET /api/returns/evidence/media (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type is image', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence/media?url={{tv3EvidenceUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "{{tv3EvidenceUrl}}",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-15 - [Negative] Evidence URL khong ton tai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence/media?url=http://local.r2.cloudflarestorage.com/hoaquason/missing-ev.png",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "http://local.r2.cloudflarestorage.com/hoaquason/missing-ev.png",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-16 - GET /api/returns/evidence/media/{filename} (Negative 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/evidence/media/non-existent-ev.png",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "evidence",
+                "media",
+                "non-existent-ev.png"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 1,\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"No auth\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Negative] Don chua FINISHED (dang SHIPPED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderShippedId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Chua nhan hang\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Auth 403] Buyer02 tao return cho don cua Buyer01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Non-owner return phai bi chan (400/403)', () => pm.expect(pm.response.code).to.be.oneOf([400, 403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetAcceptId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Khong phai chu don\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 10000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Boundary BR-38] refundAmount <= 0 (-1000) phai bi tu choi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('refundAmount <= 0 phai tra 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetBoundaryId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Am tien hoan\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": -1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Boundary BR-38] refundAmount > orderTotal (999999999) phai bi tu choi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('refundAmount > orderTotal phai tra 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetBoundaryId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Vuot gia tri don\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - POST /api/returns (Happy 200 - luong ACCEPT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Status PENDING', () => pm.expect(j.status).to.eql('PENDING'));",
+                  "pm.environment.set('returnAcceptId', String(j.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetAcceptId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Hu hong khi giao (ACCEPT)\",\n  \"evidenceUrls\": \"[\\\"{{tv3EvidenceUrl}}\\\"]\",\n  \"refundAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Negative] Tao trung yeu cau tra hang tren cung don",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetAcceptId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Tao trung\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Setup] Tao return luong REJECT -> ACCEPT_REJECTION",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('returnRejectAcceptId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetRejectAcceptId}}\",\n  \"reasonCode\": \"WRONG_ITEM\",\n  \"description\": \"Sai quy cach\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 30000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Setup] Tao return luong REJECT -> ESCALATE 1 (Admin REFUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('returnEscalateId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetEscalateId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Khieu nai len san 1\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-08 - [Setup] Tao return luong REJECT -> ESCALATE 2 (Admin KEEP_REJECT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('returnEscalate2Id', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetEscalate2Id}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Khieu nai len san 2\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Q04-CHECK - Seller thu chuyen SHIPPED -> FINISHED (SRS BR-32/33 chi Buyer duoc xac nhan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SRS BR-32/33: Seller khong duoc tu xac nhan FINISHED cho don', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/seller/orders/{{orderShippedId}}/status?status=FINISHED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "seller",
+                "orders",
+                "{{orderShippedId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "FINISHED",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-09 - GET /api/returns/my-requests (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Is array with items', () => pm.expect(pm.response.json()).to.be.an('array').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/my-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "my-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-09 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/my-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "my-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-10 - GET /api/returns/seller-requests (Happy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Is array with items', () => pm.expect(pm.response.json()).to.be.an('array').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/seller-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "seller-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-10 - [Auth 401] Thieu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/seller-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "seller-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-11 - GET /api/returns/{returnId} (Happy 200 Buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID matches', () => pm.expect(String(pm.response.json().id)).to.eql(pm.environment.get('returnAcceptId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-11 - [Happy] Seller xem chi tiet return cua shop (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-11 - [Role Check] Admin xem chi tiet return (SRS FR-RET-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin phai xem duoc chi tiet return (200)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-11 - [Auth 403] Buyer02 khong lien quan xem return",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Non-owner phai tra 403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Negative] REJECT thieu ly do (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/respond?action=REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Negative] Action khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/respond?action=INVALID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "INVALID",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Auth 403] Buyer khong duoc goi respond",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400/403', () => pm.expect(pm.response.code).to.be.oneOf([400, 403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/respond?action=ACCEPT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ACCEPT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Buyer fake\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - POST /api/returns/{returnId}/respond ACCEPT -> REFUNDED (Q03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status REFUNDED', () => pm.expect(pm.response.json().status).to.eql('REFUNDED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/respond?action=ACCEPT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ACCEPT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Shop xac nhan hoan tien noi bo (Q03)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Negative] Phan hoi lai don da REFUNDED (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/respond?action=REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Khong duoc doi trang thai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Setup] Seller REJECT don 2 (cho ACCEPT_REJECTION)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnRejectAcceptId}}/respond?action=REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnRejectAcceptId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"San pham van con nguyen ven\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Setup] Seller REJECT don 3 (cho ESCALATE 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnEscalateId}}/respond?action=REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnEscalateId}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Shop tu choi don 3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-12 - [Setup] Seller REJECT don 4 (cho ESCALATE 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnEscalate2Id}}/respond?action=REJECT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnEscalate2Id}}",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "REJECT",
+                  "disabled": false
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Shop tu choi don 4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - [Negative] Goi buyer-decision tren don khong o REJECTED (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnAcceptId}}/buyer-decision?action=ESCALATE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnAcceptId}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ESCALATE",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - [Negative] Action khong hop le (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnRejectAcceptId}}/buyer-decision?action=INVALID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnRejectAcceptId}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "INVALID",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - [Auth 403] Buyer02 khong phai chu don",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400/403', () => pm.expect(pm.response.code).to.be.oneOf([400, 403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyer02Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnRejectAcceptId}}/buyer-decision?action=ACCEPT_REJECTION",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnRejectAcceptId}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ACCEPT_REJECTION",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - [Happy] Buyer ACCEPT_REJECTION -> REJECTED_ACCEPTED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status REJECTED_ACCEPTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED_ACCEPTED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnRejectAcceptId}}/buyer-decision?action=ACCEPT_REJECTION",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnRejectAcceptId}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ACCEPT_REJECTION",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - POST /api/returns/{returnId}/buyer-decision ESCALATE -> ESCALATED (1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status ESCALATED', () => pm.expect(pm.response.json().status).to.eql('ESCALATED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnEscalateId}}/buyer-decision?action=ESCALATE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnEscalateId}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ESCALATE",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-REV-13 - [Setup] Buyer ESCALATE don 2 -> ESCALATED (2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status ESCALATED', () => pm.expect(pm.response.json().status).to.eql('ESCALATED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns/{{returnEscalate2Id}}/buyer-decision?action=ESCALATE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns",
+                "{{returnEscalate2Id}}",
+                "buyer-decision"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "ESCALATE",
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Kiểm tra biên quá hạn 24h (BR-37 · cần lùi buyer_confirmed_at trong DB local)",
+      "item": [
+        {
+          "name": "API-REV-08 - [Boundary BR-37] Tao return qua han 24h sau buyerConfirmedAt (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Qua han 24h phai tra 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Thong bao het han doi tra', () => pm.expect(pm.response.text()).to.include('expired'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ]
+            },
+            "description": "Hướng dẫn chạy local: tạo 1 đơn COD phụ ở trạng thái FINISHED, chạy SQL lùi buyer_confirmed_at quá 24h trên Postgres local:\nUPDATE orders SET buyer_confirmed_at = NOW() - INTERVAL '25 hours' WHERE id = <orderId> OR parent_order_id = <orderId>;\nvà gán orderRetExpiredId trong Environment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderRetExpiredId}}\",\n  \"reasonCode\": \"DAMAGED\",\n  \"description\": \"Yeu cau tra hang qua han 24h (KCPM-6 3.4)\",\n  \"evidenceUrls\": \"[]\",\n  \"refundAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

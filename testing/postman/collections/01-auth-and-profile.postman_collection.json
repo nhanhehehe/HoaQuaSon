@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "hqs-01-auth-and-profile",
     "name": "Hoa Qua Son - 01 Auth & Profile (3.1)",
-    "description": "TV1 · Nhân (nhóm trưởng) · 10 API\n\nĐăng nhập, hồ sơ và OTP. Mở Mailpit tại http://localhost:8025. Dùng tài khoản riêng nếu thử đổi mật khẩu.",
+    "description": "TV1 · Nhân (nhóm trưởng) · 10 API\n\nĐăng nhập, hồ sơ và OTP. Mở Mailpit tại http://localhost:8025. Dùng tài khoản riêng tự sinh theo timestamp để giữ nguyên bộ seed gốc.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -10,13 +10,35 @@
       "name": "API-AUTH-01 - POST /api/user/auth/register",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "const ts = Date.now();",
+              "setVar(\"testEmail\", \"tv1.test.\" + ts + \"@example.test\");",
+              "setVar(\"testPassword\", \"Kcpm@2026!\");",
+              "setVar(\"testNewPassword\", \"Kcpm@2027!\");",
+              "setVar(\"otpCode\", \"\");",
+              "setVar(\"testToken\", \"\");",
+              "setVar(\"refreshToken\", \"\");",
+              "setVar(\"userId\", \"\");"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-01 (FR-AUTH-01 · BR-01, BR-02, BR-03).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đăng ký thành công (FR-AUTH-01)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.include(\"Đăng kí thành công\");",
+              "});"
             ]
           }
         }
@@ -29,6 +51,15 @@
             "value": "application/json"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/user/auth/register",
           "host": [
@@ -41,29 +72,25 @@
             "register"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-01\n- **SRS (FR / BR):** FR-AUTH-01 · BR-01, BR-02, BR-03\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đã smoke (SM-07)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "- **Mã API:** API-AUTH-01\n- **SRS (FR / BR):** FR-AUTH-01 · BR-01, BR-02, BR-03\n- **Quyền:** Public\n- **Lưu ý:** Pre-request tự sinh `testEmail` theo timestamp để không đụng dữ liệu seed và chạy lặp được."
       }
     },
     {
-      "name": "API-AUTH-02 - POST /api/user/auth/login",
+      "name": "API-AUTH-01 [Negative] Duplicate email (409 · BR-01)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-02 (FR-AUTH-02 · BR-04).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 409 Conflict khi trùng email (BR-01)\", () => {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
@@ -76,6 +103,120 @@
             "value": "application/json"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-01 (Negative)\n- **SRS (FR / BR):** FR-AUTH-01 · BR-01\n- **Kịch bản:** Đăng ký lặp lại email vừa tạo, kỳ vọng `409 Conflict`."
+      }
+    },
+    {
+      "name": "API-AUTH-01 [Negative] Weak password (400 · BR-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 Bad Request khi mật khẩu yếu (BR-02)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"weak.{{testEmail}}\",\n  \"password\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-01 (Negative)\n- **SRS (FR / BR):** FR-AUTH-01 · BR-02\n- **Kịch bản:** Mật khẩu không đủ độ mạnh (`123`), kỳ vọng `400 Bad Request`."
+      }
+    },
+    {
+      "name": "API-AUTH-02 - POST /api/user/auth/login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Trả về cặp token access & refresh hợp lệ\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.token.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.token.refresh).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{buyer01Email}}\",\n  \"password\": \"{{buyer01Password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/user/auth/login",
           "host": [
@@ -88,38 +229,56 @@
             "login"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-02\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-01, ENV-03, ENV-04\n- **Lưu ý:** Đã smoke (SM-08, 00 - Auth)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{buyer01Email}}\",\n  \"password\": \"{{buyer01Password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "- **Mã API:** API-AUTH-02\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** Public\n- **Lưu ý:** Kiểm tra đăng nhập với tài khoản seed `buyer01`."
       }
     },
     {
-      "name": "API-AUTH-03 - POST /api/user/auth/logout",
+      "name": "API-AUTH-02 [Happy] Login test user (lưu testToken & refreshToken)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-03 (FR-AUTH-02 · BR-04).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "let data = {};",
+              "if (pm.response.code === 200) {",
+              "    data = pm.response.json();",
+              "    if (data.token && data.token.access) setVar(\"testToken\", data.token.access);",
+              "    if (data.token && data.token.refresh) setVar(\"refreshToken\", data.token.refresh);",
+              "}",
+              "",
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Lưu testToken & refreshToken của tài khoản phụ\", () => {",
+              "    pm.expect(data.token && data.token.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.token && data.token.refresh).to.be.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
       ],
       "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": "{{baseUrl}}/api/user/auth/logout",
+          "raw": "{{baseUrl}}/api/user/auth/login",
           "host": [
             "{{baseUrl}}"
           ],
@@ -127,10 +286,143 @@
             "api",
             "user",
             "auth",
-            "logout"
+            "login"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-03\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** Public (Bearer nếu thu hồi token)\n- **Profile & ENV:** Mặc định · ENV-03, ENV-04\n- **Lưu ý:** kiểm tra cả có/không token\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-02 (Happy)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Kịch bản:** Đăng nhập tài khoản phụ vừa tạo để dùng riêng cho logout, refresh, update, avatar."
+      }
+    },
+    {
+      "name": "API-AUTH-02 [Negative] Wrong password (401 · BR-04)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi sai mật khẩu (BR-04)\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"Không cấp access token\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.token && data.token.access).to.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"Wrong@999!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-02 (Negative)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Kịch bản:** Đăng nhập sai mật khẩu, kỳ vọng `401` và không có `token.access`."
+      }
+    },
+    {
+      "name": "API-AUTH-08 - GET /api/user/profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "let data = {};",
+              "if (pm.response.code === 200) {",
+              "    data = pm.response.json();",
+              "    if (data.id !== undefined && data.id !== null) setVar(\"userId\", String(data.id));",
+              "}",
+              "",
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đúng email tài khoản phụ và có role USER (BR-03)\", () => {",
+              "    pm.expect(data.email).to.eql(pm.variables.get(\"testEmail\"));",
+              "    pm.expect(data.roles).to.be.an(\"array\").and.include(\"USER\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{testToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "profile"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-08\n- **SRS (FR / BR):** FR-AUTH-04 · BR-03, BR-06\n- **Quyền:** USER / ADMIN\n- **Lưu ý:** Tự động lưu `userId` của tài khoản phụ."
+      }
+    },
+    {
+      "name": "API-AUTH-08 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "profile"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-08 (Negative)\n- **SRS (FR / BR):** FR-AUTH-04\n- **Kịch bản:** Đọc hồ sơ không kèm header `Authorization`."
       }
     },
     {
@@ -141,9 +433,22 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-04 (FR-AUTH-02 · BR-04).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "let data = {};",
+              "if (pm.response.code === 200) {",
+              "    data = pm.response.json();",
+              "    if (data.access) setVar(\"testToken\", data.access);",
+              "    if (data.refresh) setVar(\"refreshToken\", data.refresh);",
+              "}",
+              "",
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cấp cặp access & refresh token mới (FR-AUTH-02)\", () => {",
+              "    pm.expect(data.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(data.refresh).to.be.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
@@ -167,7 +472,189 @@
             "refresh"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-04\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** USER / ADMIN (SecurityConfig chặn 401 nếu thiếu JWT)\n- **Profile & ENV:** Mặc định · ENV-03, ENV-04\n- **Lưu ý:** Lưu ý SecurityConfig yêu cầu JWT ở /api/user/**\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-04\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** USER / ADMIN\n- **Lưu ý:** Cập nhật `testToken` và `refreshToken` mới cho các bước sau."
+      }
+    },
+    {
+      "name": "API-AUTH-04 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "refresh"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-04 (Negative)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Kịch bản:** Làm mới token không kèm header `Authorization`."
+      }
+    },
+    {
+      "name": "API-AUTH-03 - POST /api/user/auth/logout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đăng xuất thành công (message === Success)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.eql(\"Success\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{testToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "logout"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-03\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Quyền:** Public (Bearer để thu hồi refresh token trong Redis)"
+      }
+    },
+    {
+      "name": "API-AUTH-03 [Negative] Logout without token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối logout khi thiếu Authorization (400/401)\", () => {",
+              "    pm.expect([400, 401]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "logout"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-03 (Negative)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Kịch bản:** Gọi logout không kèm header `Authorization`."
+      }
+    },
+    {
+      "name": "API-AUTH-03 [Verify] Refresh token revoked after logout (401 · BR-04)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi dùng refreshToken đã logout (BR-04)\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refreshToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "refresh"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-03 (Verify)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Kịch bản:** Xác nhận refresh token bị thu hồi trong Redis sau khi logout."
+      }
+    },
+    {
+      "name": "API-AUTH-03 [Verify] Logged-out access token rejected (401 · BR-04)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized cho accessToken đã logout (FR-AUTH-02 · BR-04)\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{testToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "profile"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-03 (Verify)\n- **SRS (FR / BR):** FR-AUTH-02 · BR-04\n- **Ghi chú:** SRS yêu cầu sau đăng xuất phiên cũ không truy cập được dữ liệu riêng. Backend chỉ xoá `refresh:{userId}` trong Redis, không blacklist `accessToken` nên có thể trả `200` (giữ FAIL làm bằng chứng lỗi)."
       }
     },
     {
@@ -178,9 +665,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-05 (FR-AUTH-03 · BR-05).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đã gửi OTP về Mailpit (FR-AUTH-03)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.include(\"OTP\");",
+              "});"
             ]
           }
         }
@@ -207,20 +699,52 @@
             }
           ]
         },
-        "description": "- **Mã API:** API-AUTH-05\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-03, ENV-06\n- **Lưu ý:** Lấy OTP của tài khoản thử tại Mailpit.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-05\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Quyền:** Public\n- **Lưu ý:** Gửi OTP qua Mailpit (`http://localhost:8025`) cho tài khoản phụ `{{testEmail}}`."
       }
     },
     {
       "name": "API-AUTH-06 - POST /api/user/auth/verify-otp",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "const mailpitUrl = pm.variables.get(\"mailpitUrl\") || \"http://localhost:8025\";",
+              "const targetEmail = pm.variables.get(\"testEmail\");",
+              "pm.sendRequest({",
+              "    url: mailpitUrl + \"/api/v1/messages?limit=15\",",
+              "    method: \"GET\"",
+              "}, (err, res) => {",
+              "    if (!err && res.code === 200) {",
+              "        const body = res.json();",
+              "        const messages = body.messages || [];",
+              "        const msg = messages.find((m) => (m.To || []).some((t) => t.Address === targetEmail));",
+              "        if (msg && msg.Snippet) {",
+              "            const match = msg.Snippet.match(/\\b(\\d{6})\\b/);",
+              "            if (match) {",
+              "                setVar(\"otpCode\", match[1]);",
+              "            }",
+              "        }",
+              "    }",
+              "});"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-06 (FR-AUTH-03 · BR-05).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Xác thực OTP hợp lệ thành công (BR-05)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.include(\"verified\");",
+              "});"
             ]
           }
         }
@@ -252,7 +776,52 @@
             }
           ]
         },
-        "description": "- **Mã API:** API-AUTH-06\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-03, ENV-06\n- **Lưu ý:** Đối chiếu OTP và tài khoản nhận thư.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-06\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Quyền:** Public\n- **Lưu ý:** Pre-request tự đọc Mailpit API để lấy mã OTP 6 chữ số của `{{testEmail}}` và lưu vào `otpCode`."
+      }
+    },
+    {
+      "name": "API-AUTH-06 [Negative] Wrong OTP (401 · BR-05)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi nhập sai OTP (BR-05)\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/verify-otp?email={{testEmail}}&otp=000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "verify-otp"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "{{testEmail}}",
+              "disabled": false
+            },
+            {
+              "key": "otp",
+              "value": "000000",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-06 (Negative)\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Kịch bản:** Kiểm tra từ chối mã OTP sai (`000000`)."
       }
     },
     {
@@ -263,9 +832,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-07 (FR-AUTH-03 · BR-02, BR-05).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Đổi mật khẩu thành công qua OTP (FR-AUTH-03)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.include(\"successfully\");",
+              "});"
             ]
           }
         }
@@ -274,7 +848,7 @@
         "method": "POST",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/user/auth/change-password?email={{testEmail}}&newPassword={{testPassword}}&otp={{otpCode}}",
+          "raw": "{{baseUrl}}/api/user/auth/change-password?email={{testEmail}}&newPassword={{testNewPassword}}&otp={{otpCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -292,7 +866,7 @@
             },
             {
               "key": "newPassword",
-              "value": "{{testPassword}}",
+              "value": "{{testNewPassword}}",
               "disabled": false
             },
             {
@@ -302,44 +876,120 @@
             }
           ]
         },
-        "description": "- **Mã API:** API-AUTH-07\n- **SRS (FR / BR):** FR-AUTH-03 · BR-02, BR-05\n- **Quyền:** Public\n- **Profile & ENV:** Mặc định · ENV-03, ENV-06\n- **Lưu ý:** Dùng tài khoản phụ. Kiểm tra đăng nhập bằng mật khẩu mới.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-07\n- **SRS (FR / BR):** FR-AUTH-03 · BR-02, BR-05\n- **Quyền:** Public\n- **Lưu ý:** Đổi mật khẩu tài khoản phụ sang `{{testNewPassword}}`."
       }
     },
     {
-      "name": "API-AUTH-08 - GET /api/user/profile",
+      "name": "API-AUTH-07 [Negative] Reuse consumed OTP (400 · BR-05)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-08 (FR-AUTH-04 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 400 Bad Request khi dùng lại OTP đã tiêu hao (BR-05)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.not.empty;",
+              "});"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
-          }
-        ],
+        "method": "POST",
+        "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/user/profile",
+          "raw": "{{baseUrl}}/api/user/auth/change-password?email={{testEmail}}&newPassword={{testNewPassword}}&otp={{otpCode}}",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "user",
-            "profile"
+            "auth",
+            "change-password"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "{{testEmail}}",
+              "disabled": false
+            },
+            {
+              "key": "newPassword",
+              "value": "{{testNewPassword}}",
+              "disabled": false
+            },
+            {
+              "key": "otp",
+              "value": "{{otpCode}}",
+              "disabled": false
+            }
           ]
         },
-        "description": "- **Mã API:** API-AUTH-08\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Quyền:** USER / ADMIN\n- **Profile & ENV:** Mặc định · ENV-01, ENV-04\n- **Lưu ý:** Đã smoke (SM-09)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-AUTH-07 (Negative)\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Kịch bản:** Thử dùng lại mã OTP đã đổi mật khẩu thành công, kỳ vọng `400 Bad Request`."
+      }
+    },
+    {
+      "name": "API-AUTH-02 [Verify] Login with new password succeeds (FR-AUTH-03)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
+              "let data = {};",
+              "if (pm.response.code === 200) {",
+              "    data = pm.response.json();",
+              "    if (data.token && data.token.access) setVar(\"testToken\", data.token.access);",
+              "}",
+              "",
+              "pm.test(\"HTTP 200 OK khi đăng nhập bằng mật khẩu mới\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Nhận accessToken mới sau đổi mật khẩu\", () => {",
+              "    pm.expect(data.token && data.token.access).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testNewPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-02 (Verify)\n- **SRS (FR / BR):** FR-AUTH-03 · BR-05\n- **Kịch bản:** Đăng nhập tài khoản phụ bằng mật khẩu mới và cập nhật `testToken` cho các bước cập nhật hồ sơ / avatar."
       }
     },
     {
@@ -350,9 +1000,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-09 (FR-AUTH-04 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cập nhật hồ sơ & địa chỉ thành công (FR-AUTH-04)\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.include(\"Update thành công\");",
+              "});"
             ]
           }
         }
@@ -362,13 +1017,22 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
+            "value": "Bearer {{testToken}}"
           },
           {
             "key": "Content-Type",
             "value": "application/json"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"KCPM Test User\",\n  \"phone\": \"0900000099\",\n  \"province\": \"Thành phố Hà Nội\",\n  \"district\": \"Quận Ba Đình\",\n  \"ward\": \"Phường Trúc Bạch\",\n  \"streetDetail\": \"123 Duong Thu\",\n  \"ghnProvinceId\": 201,\n  \"ghnDistrictId\": 1484,\n  \"ghnWardCode\": \"1A0113\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
           "raw": "{{baseUrl}}/api/user/updation/{{userId}}",
           "host": [
@@ -381,16 +1045,114 @@
             "{{userId}}"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-09\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Quyền:** USER / ADMIN (kiểm tra chính chủ/Admin)\n- **Profile & ENV:** Mặc định · ENV-01, ENV-04\n- **Lưu ý:** Đã dùng ở seed 11.3 · M2 test RISK-01 (địa giới trùng tên)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
+        "description": "- **Mã API:** API-AUTH-09\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Quyền:** USER / ADMIN (chính chủ hoặc Admin)\n- **Lưu ý:** Dùng địa chỉ Hà Nội / Quận Ba Đình / Phường Trúc Bạch kèm mã GHN Staging hợp lệ (`201`, `1484`, `1A0113`)."
+      }
+    },
+    {
+      "name": "API-AUTH-09 [Negative] Update another user profile rejected (400/403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Từ chối sửa hồ sơ người dùng khác (400/403)\", () => {",
+              "    pm.expect([400, 403]).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi JSON\", () => {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{testToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"fullName\": \"KCPM Test User\",\n  \"phone\": \"0900000099\",\n  \"province\": \"Thành phố Hà Nội\",\n  \"district\": \"Quận Ba Đình\",\n  \"ward\": \"Phường Trúc Bạch\",\n  \"streetDetail\": \"123 Duong Thu\",\n  \"ghnProvinceId\": 1,\n  \"ghnDistrictId\": 1,\n  \"ghnWardCode\": \"00004\"\n}",
+          "raw": "{\n  \"fullName\": \"Unauthorized Edit\"\n}",
           "options": {
             "raw": {
               "language": "json"
             }
           }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/updation/4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "updation",
+            "4"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-09 (Negative)\n- **SRS (FR / BR):** FR-AUTH-04\n- **Kịch bản:** Tài khoản phụ cố sửa hồ sơ của `buyer01` (`id=4`), kỳ vọng bị từ chối `400`/`403`."
+      }
+    },
+    {
+      "name": "API-AUTH-09 [RISK-01] Ambiguous district/ward name (Quận 1 / Phường An Hòa)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 OK (ghi nhận để kiểm tra FK địa giới trong DB · RISK-01)\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
         }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{testToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"KCPM Test User\",\n  \"phone\": \"0900000099\",\n  \"province\": \"Thành phố Hồ Chí Minh\",\n  \"district\": \"Quận 1\",\n  \"ward\": \"Phường An Hòa\",\n  \"streetDetail\": \"Test RISK-01\",\n  \"ghnProvinceId\": 999901,\n  \"ghnDistrictId\": 999902,\n  \"ghnWardCode\": \"999903\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/updation/{{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "updation",
+            "{{userId}}"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-09 (RISK-01)\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Ghi chú:** Gửi tên địa giới trùng/khớp một phần (`Quận 1`, `Phường An Hòa`) với mã GHN không khớp để `UserServiceImpl` fallback `findFirstByNameContainingIgnoreCase`. Đối chiếu bảng `addresses -> provinces/districts/wards` trong PostgreSQL để kiểm tra sai lệch khóa ngoại (`BR-06`)."
       }
     },
     {
@@ -401,9 +1163,25 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-AUTH-10 (FR-AUTH-04 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "pm.test(\"HTTP 200 OK\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "let data = {};",
+              "if (pm.response.code === 200) {",
+              "    try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "}",
+              "pm.test(\"Trả về avatarUrl qua proxy /api/reviews/media và đọc lại đạt HTTP 200 (ENV-05)\", (done) => {",
+              "    pm.expect(data.avatarUrl).to.be.a(\"string\").and.match(/^\\/api\\/reviews\\/media\\?url=/);",
+              "    const baseUrl = pm.variables.get(\"baseUrl\") || \"http://localhost:3000\";",
+              "    pm.sendRequest({ url: baseUrl + data.avatarUrl, method: \"GET\" }, (err, res) => {",
+              "        pm.expect(err).to.be.null;",
+              "        pm.expect(res.code).to.eql(200);",
+              "        const ct = res.headers.get(\"Content-Type\") || \"\";",
+              "        pm.expect(ct).to.match(/^image\\//i);",
+              "        done();",
+              "    });",
+              "});"
             ]
           }
         }
@@ -413,9 +1191,20 @@
         "header": [
           {
             "key": "Authorization",
-            "value": "Bearer {{buyerToken}}"
+            "value": "Bearer {{testToken}}"
           }
         ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": [],
+              "disabled": false
+            }
+          ]
+        },
         "url": {
           "raw": "{{baseUrl}}/api/user/profile/avatar",
           "host": [
@@ -428,18 +1217,40 @@
             "avatar"
           ]
         },
-        "description": "- **Mã API:** API-AUTH-10\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Quyền:** USER / ADMIN\n- **Profile & ENV:** Mặc định · ENV-05\n- **Lưu ý:** Đọc lại avatar qua đường dẫn từ hồ sơ. Nếu là đường dẫn tương đối, ghép với {{baseUrl}}.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
-        "body": {
-          "mode": "formdata",
-          "formdata": [
-            {
-              "key": "file",
-              "type": "file",
-              "src": [],
-              "disabled": false
-            }
-          ]
+        "description": "- **Mã API:** API-AUTH-10\n- **SRS (FR / BR):** FR-AUTH-04 · BR-06\n- **Quyền:** USER / ADMIN\n- **Profile & ENV:** Mặc định · ENV-05 (SeaweedFS)\n- **Lưu ý:** Trong Postman Desktop, mở Body -> form-data -> `file` và chọn 1 ảnh PNG/JPG nhỏ (ví dụ `testing/tmp/verify-0614-20261215/avatar.png`). Cố ý để `src: []` trong Git để không lọt đường dẫn cá nhân."
+      }
+    },
+    {
+      "name": "API-AUTH-10 [Negative] Missing JWT (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
         }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile/avatar",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "profile",
+            "avatar"
+          ]
+        },
+        "description": "- **Mã API:** API-AUTH-10 (Negative)\n- **SRS (FR / BR):** FR-AUTH-04\n- **Kịch bản:** Upload avatar không kèm header `Authorization`."
       }
     }
   ]

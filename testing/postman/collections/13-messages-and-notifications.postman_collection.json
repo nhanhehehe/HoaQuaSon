@@ -10,53 +10,35 @@
       "name": "01 - Messages",
       "item": [
         {
-          "name": "API-MSG-01 - GET /api/messages/conversations",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-MSG-01 (FR-MSG-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/messages/conversations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "messages",
-                "conversations"
-              ]
-            },
-            "description": "- **Mã API:** API-MSG-01\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
-          }
-        },
-        {
           "name": "API-MSG-02 - POST /api/messages/conversations/{otherUserId}",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get(\"otherUserId\")) {",
+                  "    pm.environment.set(\"otherUserId\", \"6\");",
+                  "}"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-MSG-02 (FR-MSG-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trả về conversationId và otherUserName\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"conversationId\", \"otherUserName\");",
+                  "    if (data.conversationId) {",
+                  "        pm.environment.set(\"conversationId\", String(data.conversationId));",
+                  "    }",
+                  "});"
                 ]
               }
             }
@@ -81,34 +63,40 @@
                 "{{otherUserId}}"
               ]
             },
-            "description": "- **Mã API:** API-MSG-02\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-MSG-02\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Pre-request fallback `otherUserId=6` (`seller01`). Nếu `seller01` chưa có avatar (`null`), `Map.of(...)` trong `MessageController` có thể ném NPE gây lỗi thực tế."
           }
         },
         {
-          "name": "API-MSG-03 - GET /api/messages/conversations/{conversationId}/messages",
+          "name": "API-MSG-02 [Happy] Seller tạo hội thoại với buyer01 có avatar (id=4)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-MSG-03 (FR-MSG-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trả về conversationId và otherUserName\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"conversationId\", \"otherUserName\");",
+                  "    pm.environment.set(\"conversationId\", String(data.conversationId));",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
+                "value": "Bearer {{sellerToken}}"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages",
+              "raw": "{{baseUrl}}/api/messages/conversations/4",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -116,23 +104,53 @@
                 "api",
                 "messages",
                 "conversations",
-                "{{conversationId}}",
-                "messages"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "50",
-                  "disabled": true
-                }
+                "4"
               ]
             },
-            "description": "- **Mã API:** API-MSG-03\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-MSG-02 (Happy)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** `seller01` tạo/lấy hội thoại với `buyer01` (`id=4`, có avatar) và lưu `conversationId` cho các bước sau."
+          }
+        },
+        {
+          "name": "API-MSG-02 [Negative] Non-existent otherUserId (999999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Từ chối otherUserId không tồn tại (400/404)\", () => {",
+                  "    pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "999999"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-02 (Negative)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Tạo hội thoại với user không tồn tại (`999999`)."
           }
         },
         {
@@ -143,9 +161,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-MSG-04 (FR-MSG-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Gửi tin nhắn thành công đúng nội dung\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"id\", \"senderId\", \"content\", \"createdAt\");",
+                  "    pm.expect(data.content).to.eql(\"Xin chao shop (test M2)\");",
+                  "});"
                 ]
               }
             }
@@ -162,6 +186,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Xin chao shop (test M2)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages",
               "host": [
@@ -175,16 +208,245 @@
                 "messages"
               ]
             },
-            "description": "- **Mã API:** API-MSG-04\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.",
+            "description": "- **Mã API:** API-MSG-04\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+          }
+        },
+        {
+          "name": "API-MSG-04 [Negative] Blank content rejected (BR-52)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400 Bad Request khi content rỗng/trắng (BR-52)\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": \"Xin chao shop (test M2)\"\n}",
+              "raw": "{\n  \"content\": \"   \"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-04 (Negative)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Từ chối nội dung tin nhắn chỉ gồm khoảng trắng."
+          }
+        },
+        {
+          "name": "API-MSG-01 - GET /api/messages/conversations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trả về danh sách hội thoại dạng mảng (>= 1)\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.length.at.least(1);",
+                  "    pm.expect(data[0]).to.include.all.keys(\"id\", \"otherUserId\", \"otherUserName\", \"unreadCount\");",
+                  "    if (!pm.environment.get(\"conversationId\")) {",
+                  "        pm.environment.set(\"conversationId\", String(data[0].id));",
+                  "    }",
+                  "});"
+                ]
+              }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{buyerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-01\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+          }
+        },
+        {
+          "name": "API-MSG-01 [Negative] Missing JWT (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-01 (Negative)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Gọi danh sách hội thoại không kèm header `Authorization`."
+          }
+        },
+        {
+          "name": "API-MSG-03 - GET /api/messages/conversations/{conversationId}/messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"seller01 đọc được tin nhắn buyer01 vừa gửi\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.messages).to.be.an(\"array\");",
+                  "    pm.expect(data.totalPages).to.be.at.least(1);",
+                  "    const found = data.messages.some((m) => m.content === \"Xin chao shop (test M2)\");",
+                  "    pm.expect(found).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages?page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "disabled": false
+                },
+                {
+                  "key": "size",
+                  "value": "50",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-03\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Kịch bản:** Dùng `sellerToken` đọc lại lịch sử hội thoại để xác nhận tin nhắn từ `buyer01` đã tới."
+          }
+        },
+        {
+          "name": "API-MSG-03 [Negative] Non-participant (admin01) gets 403 (BR-52)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403 Forbidden cho người ngoài hội thoại (BR-52)\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-03 (Negative)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Tài khoản thứ 3 (`admin01`) không phải thành viên hội thoại bị từ chối `403`."
           }
         },
         {
@@ -195,9 +457,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-MSG-05 (FR-MSG-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Xoá mềm hội thoại thành công phía buyer01\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
                 ]
               }
             }
@@ -222,7 +489,96 @@
                 "{{conversationId}}"
               ]
             },
-            "description": "- **Mã API:** API-MSG-05\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-MSG-05\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+          }
+        },
+        {
+          "name": "API-MSG-05 [Verify] Soft delete independent for seller (FR-MSG-01 · BR-52)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"seller01 vẫn đọc được lịch sử sau khi buyer01 xoá mềm\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.messages).to.be.an(\"array\");",
+                  "    const found = data.messages.some((m) => m.content === \"Xin chao shop (test M2)\");",
+                  "    pm.expect(found).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-05 (Verify)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Xác nhận mốc ẩn hội thoại phía `buyer01` độc lập với phía `seller01`."
+          }
+        },
+        {
+          "name": "API-MSG-05 [Negative] Non-participant (admin01) cannot delete (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403 Forbidden khi người ngoài xoá hội thoại (BR-52)\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Phản hồi có thông báo lỗi JSON\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/messages/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "messages",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "- **Mã API:** API-MSG-05 (Negative)\n- **SRS (FR / BR):** FR-MSG-01 · BR-52\n- **Kịch bản:** Người ngoài hội thoại (`admin01`) không được phép xoá hội thoại (`403`)."
           }
         }
       ]
@@ -238,9 +594,21 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-NOTI-01 (FR-NOTI-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trả về trang thông báo đủ cấu trúc\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.content).to.be.an(\"array\");",
+                  "    pm.expect(data.totalElements).to.be.a(\"number\");",
+                  "    if (data.content.length > 0) {",
+                  "        pm.expect(data.content[0]).to.include.all.keys(\"id\", \"title\", \"message\", \"isRead\");",
+                  "        const unread = data.content.find((n) => n.isRead === false);",
+                  "        const target = unread || data.content[0];",
+                  "        pm.environment.set(\"notificationId\", String(target.id));",
+                  "    }",
+                  "});"
                 ]
               }
             }
@@ -250,11 +618,11 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
+                "value": "Bearer {{sellerToken}}"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/notifications",
+              "raw": "{{baseUrl}}/api/notifications?page=0&size=20",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -266,16 +634,47 @@
                 {
                   "key": "page",
                   "value": "0",
-                  "disabled": true
+                  "disabled": false
                 },
                 {
                   "key": "size",
                   "value": "20",
-                  "disabled": true
+                  "disabled": false
                 }
               ]
             },
-            "description": "- **Mã API:** API-NOTI-01\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** seller01/02 đã có sẵn 3 thông báo duyệt hồ sơ\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-NOTI-01\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Lưu ý:** Dùng `sellerToken` vì `seller01` có sẵn thông báo; tự lưu `notificationId` chưa đọc đầu tiên."
+          }
+        },
+        {
+          "name": "API-NOTI-01 [Negative] Missing JWT (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401 Unauthorized khi thiếu JWT\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            },
+            "description": "- **Mã API:** API-NOTI-01 (Negative)\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Kịch bản:** Gọi danh sách thông báo không kèm header `Authorization`."
           }
         },
         {
@@ -286,9 +685,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-NOTI-02 (FR-NOTI-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Trả về count số thông báo chưa đọc (>= 0)\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.count).to.be.a(\"number\").and.at.least(0);",
+                  "    pm.environment.set(\"initialUnreadCount\", String(data.count));",
+                  "});"
                 ]
               }
             }
@@ -298,7 +703,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
+                "value": "Bearer {{sellerToken}}"
               }
             ],
             "url": {
@@ -312,7 +717,7 @@
                 "unread-count"
               ]
             },
-            "description": "- **Mã API:** API-NOTI-02\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-NOTI-02\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Lưu ý:** Lưu `initialUnreadCount` để đối chiếu sau khi đánh dấu đã đọc."
           }
         },
         {
@@ -323,9 +728,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-NOTI-03 (FR-NOTI-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Đánh dấu đã đọc 1 thông báo thành công\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
                 ]
               }
             }
@@ -335,7 +745,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
+                "value": "Bearer {{sellerToken}}"
               }
             ],
             "url": {
@@ -350,7 +760,50 @@
                 "read"
               ]
             },
-            "description": "- **Mã API:** API-NOTI-03\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-NOTI-03\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+          }
+        },
+        {
+          "name": "API-NOTI-02 [Verify] Unread count decremented after marking 1 read (FR-NOTI-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Số chưa đọc giảm đúng 1 sau API-NOTI-03 (FR-NOTI-01)\", () => {",
+                  "    const data = pm.response.json();",
+                  "    const prev = Number(pm.environment.get(\"initialUnreadCount\") || 0);",
+                  "    pm.expect(data.count).to.eql(prev > 0 ? prev - 1 : 0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unread-count"
+              ]
+            },
+            "description": "- **Mã API:** API-NOTI-02 (Verify)\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Kịch bản:** Đối chiếu `unread-count` giảm 1 sau khi đánh dấu đọc 1 thông báo chưa đọc."
           }
         },
         {
@@ -361,9 +814,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-NOTI-04 (FR-NOTI-01 · BR-52).",
-                  "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-                  "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Đánh dấu tất cả đã đọc thành công\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property(\"message\").that.is.a(\"string\").and.not.empty;",
+                  "});"
                 ]
               }
             }
@@ -373,7 +831,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{buyerToken}}"
+                "value": "Bearer {{sellerToken}}"
               }
             ],
             "url": {
@@ -387,7 +845,49 @@
                 "read-all"
               ]
             },
-            "description": "- **Mã API:** API-NOTI-04\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+            "description": "- **Mã API:** API-NOTI-04\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01"
+          }
+        },
+        {
+          "name": "API-NOTI-04 [Verify] Unread count is 0 after read-all (FR-NOTI-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Số chưa đọc về 0 sau read-all (FR-NOTI-01)\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.count).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "unread-count"
+              ]
+            },
+            "description": "- **Mã API:** API-NOTI-04 (Verify)\n- **SRS (FR / BR):** FR-NOTI-01 · BR-52\n- **Kịch bản:** Xác nhận `unread-count` bằng `0` sau khi gọi `read-all`."
           }
         }
       ]
