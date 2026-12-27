@@ -14,9 +14,34 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-SHIP-01 (FR-SHIP-01 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-SHIP-01 HTTP 200 (public, không cần JWT)', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "pm.test('success = true và data là mảng', () => {",
+              "  pm.expect(b.success).to.eql(true);",
+              "  pm.expect(b.data).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('Mỗi tỉnh có id, name, code; id là số nguyên dương', () => {",
+              "  b.data.forEach(p => {",
+              "    pm.expect(p.id, 'id').to.be.a('number').and.above(0);",
+              "    pm.expect(p.name, 'name').to.be.a('string').and.not.empty;",
+              "  });",
+              "});",
+              "pm.test('Không trùng id giữa các tỉnh', () => {",
+              "  const ids = b.data.map(p => p.id);",
+              "  pm.expect(new Set(ids).size, 'ids trùng').to.eql(ids.length);",
+              "});",
+              "pm.test('Đối chiếu nguồn: đủ 63 tỉnh/thành (nguồn local) - nếu khác là dữ liệu GHN Staging', () => {",
+              "  pm.expect(b.data.length, 'số tỉnh trả về').to.eql(63);",
+              "});",
+              "pm.environment.set('provinceCount', String(b.data.length));",
+              "pm.environment.set('provincesSnapshot', JSON.stringify(b.data.map(p => [p.id, p.name])));",
+              "// 3.5 địa giới trùng tên",
+              "const names = b.data.map(p => String(p.name).trim().toLowerCase());",
+              "const dup = names.filter((n, i) => names.indexOf(n) !== i);",
+              "pm.test('Không có tên tỉnh trùng nhau', () => pm.expect(dup, 'tên trùng: ' + dup.join(', ')).to.be.empty);",
+              "console.log('SHIP-01 | số tỉnh =', b.data.length, '| tên trùng =', dup);"
             ]
           }
         }
@@ -46,9 +71,35 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-SHIP-02 (FR-SHIP-01 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-SHIP-02 HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "pm.test('success = true, data là mảng quận/huyện không rỗng', () => {",
+              "  pm.expect(b.success).to.eql(true);",
+              "  pm.expect(b.data).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('Mỗi quận/huyện có id số và name', () => b.data.forEach(d => {",
+              "  pm.expect(d.id, 'id').to.be.a('number');",
+              "  pm.expect(d.name, 'name').to.be.a('string').and.not.empty;",
+              "}));",
+              "pm.test('Quận/huyện thuộc đúng tỉnh được truy vấn (provinceId nếu có)', () => {",
+              "  b.data.forEach(d => { if (d.provinceId != null) pm.expect(String(d.provinceId)).to.eql('1'); });",
+              "});",
+              "if (b.data && b.data.length) {",
+              "  pm.environment.set('firstDistrictId', String(b.data[0].id));",
+              "  const names = b.data.map(d => String(d.name).trim().toLowerCase());",
+              "  const dup = names.filter((n, i) => names.indexOf(n) !== i);",
+              "  pm.test('Không trùng tên quận/huyện trong cùng tỉnh', () => pm.expect(dup).to.be.empty);",
+              "}",
+              "// Biên: provinceId không tồn tại không được làm hỏng server",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/districts?provinceId=99999999', method: 'GET' }, (e, r) => {",
+              "  pm.test('provinceId không tồn tại không gây 5xx', () => pm.expect(r.code, 'HTTP ' + r.code).to.be.below(500));",
+              "});",
+              "// Thiếu tham số",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/districts', method: 'GET' }, (e, r) => {",
+              "  pm.test('Thiếu provinceId bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -85,9 +136,28 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-SHIP-03 (FR-SHIP-01 · BR-06).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-SHIP-03 HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "pm.test('success = true, data là mảng phường/xã', () => {",
+              "  pm.expect(b.success).to.eql(true);",
+              "  pm.expect(b.data).to.be.an('array');",
+              "});",
+              "pm.test('Mỗi phường/xã có code hoặc id và name', () => b.data.forEach(w => {",
+              "  pm.expect(w.code != null || w.id != null, 'code/id').to.eql(true);",
+              "  pm.expect(w.name, 'name').to.be.a('string').and.not.empty;",
+              "}));",
+              "pm.test('Không trùng mã phường/xã', () => {",
+              "  const codes = b.data.map(w => String(w.code != null ? w.code : w.id));",
+              "  pm.expect(new Set(codes).size).to.eql(codes.length);",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/wards?districtId=99999999', method: 'GET' }, (e, r) => {",
+              "  pm.test('districtId không tồn tại không gây 5xx', () => pm.expect(r.code, 'HTTP ' + r.code).to.be.below(500));",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/wards', method: 'GET' }, (e, r) => {",
+              "  pm.test('Thiếu districtId bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -124,9 +194,61 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-SHIP-04 (FR-SHIP-02 · BR-06, BR-19, BR-23).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-SHIP-04 HTTP 200', () => pm.response.to.have.status(200));",
+              "const b = J() || {};",
+              "const d = b.data || {};",
+              "pm.test('success = true và data đúng productId', () => {",
+              "  pm.expect(b.success).to.eql(true);",
+              "  pm.expect(String(d.productId)).to.eql(String(pm.variables.get('productId')));",
+              "});",
+              "pm.test('Có availableMethods và disabledMethods (mảng)', () => {",
+              "  pm.expect(d.availableMethods).to.be.an('array');",
+              "  pm.expect(d.disabledMethods).to.be.an('array');",
+              "});",
+              "pm.test('Có ít nhất 1 phương thức vận chuyển khả dụng', () => pm.expect(d.availableMethods).to.not.be.empty);",
+              "pm.test('Phương thức khả dụng: compatible = true, fee >= 0, estimatedDays > 0', () => {",
+              "  d.availableMethods.forEach(m => {",
+              "    pm.expect(m.compatible, m.serviceName).to.eql(true);",
+              "    pm.expect(Number(m.fee), m.serviceName + ' fee').to.be.at.least(0);",
+              "    if (m.estimatedDays != null) pm.expect(m.estimatedDays, m.serviceName + ' days').to.be.above(0);",
+              "  });",
+              "});",
+              "pm.test('Phương thức bị vô hiệu: compatible = false và có reason', () => {",
+              "  d.disabledMethods.forEach(m => {",
+              "    pm.expect(m.compatible, m.serviceName).to.eql(false);",
+              "    pm.expect(m.reason, m.serviceName + ' reason').to.be.a('string').and.not.empty;",
+              "  });",
+              "});",
+              "pm.test('Hạn sử dụng (shelfLifeDays) khớp: phương thức khả dụng giao trong hạn', () => {",
+              "  if (d.shelfLifeDays != null) d.availableMethods.forEach(m => {",
+              "    if (m.estimatedDays != null) pm.expect(m.estimatedDays, m.serviceName).to.be.at.most(d.shelfLifeDays);",
+              "  });",
+              "});",
+              "// Lưu phí rẻ nhất để đối chiếu với phí ship trong preview đơn hàng (collection 05)",
+              "const fees = (d.availableMethods || []).map(m => Number(m.fee));",
+              "if (fees.length) pm.environment.set('minShippingFee', String(Math.min(...fees)));",
+              "console.log('SHIP-04 | khả dụng:', JSON.stringify((d.availableMethods || []).map(m => [m.serviceName, m.fee, m.estimatedDays])),",
+              "  '| vô hiệu:', JSON.stringify((d.disabledMethods || []).map(m => [m.serviceName, m.reason])));",
+              "// Đối chiếu mã địa giới (3.1): mã quận/huyện và phường/xã mặc định của GHN",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/validate?productId=' + pm.variables.get('productId')",
+              "  + '&toDistrictId=' + pm.variables.get('toDistrictId') + '&toWardCode=' + pm.variables.get('toWardCode'), method: 'GET' }, (e, r) => {",
+              "  pm.test('Truyền rõ toDistrictId/toWardCode GHN: HTTP 200 và có phương thức', () => {",
+              "    pm.expect(r.code).to.eql(200);",
+              "    pm.expect(r.json().data.availableMethods).to.be.an('array');",
+              "  });",
+              "});",
+              "// Mã địa giới LOCAL thay cho mã GHN (3.5): ghi nhận hành vi, không kết luận lỗi khi chưa có bằng chứng thêm",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/validate?productId=' + pm.variables.get('productId')",
+              "  + '&toDistrictId=492&toWardCode=20233', method: 'GET' }, (e, r) => {",
+              "  console.log('SHIP-04 | mã LOCAL (492/20233) | HTTP', r.code, '| body:', r.text().slice(0, 300));",
+              "  pm.test('Mã local thay mã GHN không gây 5xx', () => pm.expect(r.code, 'HTTP ' + r.code).to.be.below(500));",
+              "});",
+              "// productId không tồn tại",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/shipping/validate?productId=99999999', method: 'GET' }, (e, r) => {",
+              "  pm.test('productId không tồn tại bị từ chối (4xx), không phải 5xx', () => pm.expect(r.code, 'HTTP ' + r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -135,7 +257,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/shipping/validate?productId={{productId}}",
+          "raw": "{{baseUrl}}/api/shipping/validate?productId={{productId}}&toDistrictId={{toDistrictId}}&toWardCode={{toWardCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -153,16 +275,50 @@
             {
               "key": "toDistrictId",
               "value": "{{toDistrictId}}",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toWardCode",
               "value": "{{toWardCode}}",
-              "disabled": true
+              "disabled": false
             }
           ]
         },
         "description": "- **Mã API:** API-SHIP-04\n- **SRS (FR / BR):** FR-SHIP-02 · BR-06, BR-19, BR-23\n- **Quyền:** Public (permitAll)\n- **Profile & ENV:** Mặc định · ENV-07\n- **Lưu ý:** Kiểm tra phương thức khả dụng và phí GHN Staging trước khi đặt đơn.\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "voucherCode",
+      "value": "KCPM10"
+    },
+    {
+      "key": "toDistrictId",
+      "value": "1542"
+    },
+    {
+      "key": "toWardCode",
+      "value": "21012"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Giá trị mặc định nếu environment chưa có (environment luôn được ưu tiên nếu đã đặt)",
+          "const defs = { productId: '1', voucherCode: 'KCPM10', toDistrictId: '1542', toWardCode: '21012' };",
+          "Object.keys(defs).forEach(k => {",
+          "  const cur = pm.environment.get(k);",
+          "  if (cur === undefined || cur === null || cur === '') pm.environment.set(k, defs[k]);",
+          "});"
+        ]
       }
     }
   ]

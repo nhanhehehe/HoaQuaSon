@@ -14,9 +14,69 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-01 (FR-ORD-01 · BR-17, BR-19, BR-22, BR-23).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-01 HTTP 200', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('Cấu trúc preview đủ trường số tiền', () => {",
+              "  const b = J();",
+              "  pm.expect(b).to.be.an('object');",
+              "  ['subtotal','shippingFee','discountAmount','shippingDiscountAmount','totalAmount'].forEach(k =>",
+              "    pm.expect(Number(b[k]), k).to.be.a('number').and.not.NaN);",
+              "  pm.expect(b.availableDeliveryTypes).to.be.an('array');",
+              "  pm.expect(b.shippingWarnings).to.be.an('array');",
+              "});",
+              "pm.test('Tổng tiền = tạm tính + phí ship - giảm giá - giảm ship (BR-19, BR-22, BR-23)', () => {",
+              "  const b = J();",
+              "  const exp = Number(b.subtotal) + Number(b.shippingFee) - Number(b.discountAmount) - Number(b.shippingDiscountAmount);",
+              "  pm.expect(Number(b.totalAmount)).to.eql(Math.max(exp, 0));",
+              "});",
+              "pm.test('Phí ship không âm và deliveryType trả về', () => {",
+              "  const b = J();",
+              "  pm.expect(Number(b.shippingFee)).to.be.at.least(0);",
+              "  pm.expect(b.deliveryType).to.be.a('string');",
+              "});",
+              "",
+              "pm.test('Giỏ có hàng nên canCheckout = true', () => pm.expect(J().canCheckout).to.eql(true));",
+              "pm.environment.set('cartPreviewTotal', String(J() ? J().totalAmount : ''));",
+              "pm.environment.set('cartPreviewShipping', String(J() ? J().shippingFee : ''));",
+              "// Phân quyền: không JWT phải bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/preview', method: 'GET' }, (e, r) => {",
+              "  pm.test('Không có JWT bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Dọn dữ liệu của lần chạy trước để không dùng nhầm orderId cũ",
+              "['orderId','cartOrderId','orderNumberAtCreate','orderTotalAtCreate','orderStatusAtCreate','cartOrderNumber',",
+              " 'cartOrderTotal','invoiceId','voucherId','newVoucherCode','buyerDeleteVoucherStatus'].forEach(k => pm.environment.unset(k));",
+              "",
+              "// Đăng nhập lại đúng buyer01 và seller01 (collection 00 có thể đã ghi đè buyerToken bằng tài khoản smoke, không có địa chỉ)",
+              "const base = pm.variables.get('baseUrl');",
+              "const login = (email, password, key, next) => pm.sendRequest({",
+              "  url: base + '/api/user/auth/login', method: 'POST',",
+              "  header: { 'Content-Type': 'application/json' },",
+              "  body: { mode: 'raw', raw: JSON.stringify({ email: email, password: password }) }",
+              "}, (err, res) => {",
+              "  let tok = null;",
+              "  try { const b = res.json(); tok = (b.token && (b.token.access || b.token.accessToken)) || b.access || b.accessToken || (b.data && b.data.token && b.data.token.access); } catch (e) {}",
+              "  if (tok) pm.environment.set(key, tok);",
+              "  console.log('Login', key, err ? err : res.code, tok ? 'OK' : 'KHÔNG lấy được token');",
+              "  next();",
+              "});",
+              "login(pm.environment.get('buyer01Email'), pm.environment.get('buyer01Password'), 'buyerToken', () =>",
+              "  login(pm.environment.get('seller01Email'), pm.environment.get('seller01Password'), 'sellerToken', () =>",
+              "    // Đưa 1 sản phẩm vào giỏ của Buyer (PUT đặt số lượng = 1, chạy lại không bị cộng dồn)",
+              "    pm.sendRequest({",
+              "      url: base + '/api/cart/items/' + pm.variables.get('productId') + '?quantity=1',",
+              "      method: 'PUT',",
+              "      header: { Authorization: 'Bearer ' + pm.environment.get('buyerToken') }",
+              "    }, (err, res) => console.log('Seed cart:', err ? err : res.code))));"
             ]
           }
         }
@@ -30,7 +90,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/orders/preview",
+          "raw": "{{baseUrl}}/api/orders/preview?deliveryType=STANDARD&toDistrictId={{toDistrictId}}&toWardCode={{toWardCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -53,17 +113,17 @@
             {
               "key": "deliveryType",
               "value": "STANDARD",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toDistrictId",
               "value": "{{toDistrictId}}",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toWardCode",
               "value": "{{toWardCode}}",
-              "disabled": true
+              "disabled": false
             }
           ]
         },
@@ -78,9 +138,36 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-02 (FR-ORD-01 · BR-17, BR-19, BR-22, BR-23).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-02 HTTP 200', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('Cấu trúc preview đủ trường số tiền', () => {",
+              "  const b = J();",
+              "  pm.expect(b).to.be.an('object');",
+              "  ['subtotal','shippingFee','discountAmount','shippingDiscountAmount','totalAmount'].forEach(k =>",
+              "    pm.expect(Number(b[k]), k).to.be.a('number').and.not.NaN);",
+              "  pm.expect(b.availableDeliveryTypes).to.be.an('array');",
+              "  pm.expect(b.shippingWarnings).to.be.an('array');",
+              "});",
+              "pm.test('Tổng tiền = tạm tính + phí ship - giảm giá - giảm ship (BR-19, BR-22, BR-23)', () => {",
+              "  const b = J();",
+              "  const exp = Number(b.subtotal) + Number(b.shippingFee) - Number(b.discountAmount) - Number(b.shippingDiscountAmount);",
+              "  pm.expect(Number(b.totalAmount)).to.eql(Math.max(exp, 0));",
+              "});",
+              "pm.test('Phí ship không âm và deliveryType trả về', () => {",
+              "  const b = J();",
+              "  pm.expect(Number(b.shippingFee)).to.be.at.least(0);",
+              "  pm.expect(b.deliveryType).to.be.a('string');",
+              "});",
+              "",
+              "pm.environment.set('buyNowPreviewTotal', String(J() ? J().totalAmount : ''));",
+              "pm.environment.set('buyNowPreviewShipping', String(J() ? J().shippingFee : ''));",
+              "// Biên: productId không tồn tại phải báo lỗi, không trả 200",
+              "pm.sendRequest({",
+              "  url: pm.variables.get('baseUrl') + '/api/orders/buy-now/preview?productId=99999999',",
+              "  method: 'GET', header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') }",
+              "}, (e, r) => pm.test('Sản phẩm không tồn tại bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499)));"
             ]
           }
         }
@@ -94,7 +181,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/orders/buy-now/preview?productId={{productId}}",
+          "raw": "{{baseUrl}}/api/orders/buy-now/preview?productId={{productId}}&quantity=1&deliveryType=STANDARD&toDistrictId={{toDistrictId}}&toWardCode={{toWardCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -113,7 +200,7 @@
             {
               "key": "quantity",
               "value": "1",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "discountVoucherCode",
@@ -128,17 +215,17 @@
             {
               "key": "deliveryType",
               "value": "STANDARD",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toDistrictId",
               "value": "{{toDistrictId}}",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toWardCode",
               "value": "{{toWardCode}}",
-              "disabled": true
+              "disabled": false
             }
           ]
         },
@@ -153,9 +240,50 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-03 (FR-ORD-02, FR-ORD-03 · BR-11, BR-14, BR-16..24).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-03 HTTP 200 (tạo đơn từ giỏ, COD)', () => pm.response.to.have.status(200));",
+              "const b = J();",
+              "const list = Array.isArray(b) ? b : [];",
+              "pm.test('Trả về danh sách đơn không rỗng', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+              "if (list.length) {",
+              "  const o = list[0];",
+              "  pm.test('Đơn có id, orderNumber đúng định dạng ORD-yyyyMMdd-xxx', () => {",
+              "    pm.expect(o.id).to.be.a('number');",
+              "    pm.expect(o.orderNumber).to.match(/^ORD-\\d{8}-\\d{3}$/);",
+              "  });",
+              "  pm.test('COD: đơn không ở trạng thái PAID và không có paymentUrl', () => {",
+              "    pm.expect(o.status).to.not.eql('PAID');",
+              "    pm.expect(o.paymentUrl || null).to.eql(null);",
+              "  });",
+              "  pm.test('totalAmount = tổng hàng + phí ship (không voucher)', () => {",
+              "    const items = o.items || [];",
+              "    const sub = items.reduce((s, i) => s + Number(i.price) * Number(i.quantity), 0);",
+              "    if (items.length) pm.expect(Number(o.totalAmount)).to.eql(sub + Number(o.shippingFee || 0));",
+              "  });",
+              "  pm.test('Đối chiếu preview và tạo đơn: tổng tiền khớp', () => {",
+              "    const prev = Number(pm.environment.get('cartPreviewTotal'));",
+              "    pm.expect(Number(o.totalAmount)).to.eql(prev);",
+              "  });",
+              "  if (o.id) pm.environment.set('cartOrderId', String(o.id));",
+              "  pm.environment.set('cartOrderNumber', o.orderNumber || '');",
+              "  pm.environment.set('cartOrderTotal', String(o.totalAmount));",
+              "  console.log('ORD-03 tạo', list.length, 'đơn; orderNumber =', o.orderNumber);",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Chuẩn bị: đảm bảo giỏ có 1 sản phẩm (PUT đặt số lượng = 1)",
+              "pm.sendRequest({",
+              "  url: pm.variables.get('baseUrl') + '/api/cart/items/' + pm.variables.get('productId') + '?quantity=1',",
+              "  method: 'PUT',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') }",
+              "}, (err, res) => console.log('Seed cart:', err ? err : res.code));"
             ]
           }
         }
@@ -169,7 +297,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/orders/create",
+          "raw": "{{baseUrl}}/api/orders/create?paymentMethod=1&deliveryType=STANDARD&toDistrictId={{toDistrictId}}&toWardCode={{toWardCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -182,7 +310,7 @@
             {
               "key": "paymentMethod",
               "value": "1",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "voucherCode",
@@ -202,17 +330,17 @@
             {
               "key": "deliveryType",
               "value": "STANDARD",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toDistrictId",
               "value": "{{toDistrictId}}",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toWardCode",
               "value": "{{toWardCode}}",
-              "disabled": true
+              "disabled": false
             }
           ]
         },
@@ -227,9 +355,31 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-04 (FR-ORD-02, FR-ORD-03 · BR-11, BR-14, BR-16..24).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-04 HTTP 200 (mua ngay, COD)', () => pm.response.to.have.status(200));",
+              "const o = J() || {};",
+              "pm.test('Đơn có id và orderNumber đúng định dạng', () => {",
+              "  pm.expect(o.id).to.be.a('number');",
+              "  pm.expect(o.orderNumber).to.match(/^ORD-\\d{8}-\\d{3}$/);",
+              "});",
+              "pm.test('COD: trạng thái không phải PAID/PENDING_PAYMENT, không có paymentUrl', () => {",
+              "  pm.expect(['PAID', 'PENDING_PAYMENT']).to.not.include(o.status);",
+              "  pm.expect(o.paymentUrl || null).to.eql(null);",
+              "});",
+              "pm.test('Đối chiếu preview mua ngay và tạo đơn: tổng tiền khớp', () => {",
+              "  pm.expect(Number(o.totalAmount)).to.eql(Number(pm.environment.get('buyNowPreviewTotal')));",
+              "});",
+              "pm.test('Phí ship khớp preview mua ngay', () => {",
+              "  pm.expect(Number(o.shippingFee || 0)).to.eql(Number(pm.environment.get('buyNowPreviewShipping')));",
+              "});",
+              "if (o.id) {",
+              "  pm.environment.set('orderId', String(o.id));",
+              "  pm.environment.set('orderNumberAtCreate', o.orderNumber || '');",
+              "  pm.environment.set('orderTotalAtCreate', String(o.totalAmount));",
+              "  pm.environment.set('orderStatusAtCreate', o.status || '');",
+              "}",
+              "console.log('OBS-001 | orderNumber lúc tạo =', o.orderNumber, '| id =', o.id);"
             ]
           }
         }
@@ -243,7 +393,7 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{productId}}",
+          "raw": "{{baseUrl}}/api/orders/buy-now/create?productId={{productId}}&quantity=1&paymentMethod=1&deliveryType=STANDARD&toDistrictId={{toDistrictId}}&toWardCode={{toWardCode}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -262,12 +412,12 @@
             {
               "key": "quantity",
               "value": "1",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "paymentMethod",
               "value": "1",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "voucherCode",
@@ -287,17 +437,17 @@
             {
               "key": "deliveryType",
               "value": "STANDARD",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toDistrictId",
               "value": "{{toDistrictId}}",
-              "disabled": true
+              "disabled": false
             },
             {
               "key": "toWardCode",
               "value": "{{toWardCode}}",
-              "disabled": true
+              "disabled": false
             }
           ]
         },
@@ -312,9 +462,30 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-05 (FR-ORD-04 · BR-30, BR-34).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-05 HTTP 200', () => pm.response.to.have.status(200));",
+              "const list = J();",
+              "pm.test('Trả về mảng, mỗi phần tử có id, status, totalAmount, paymentMethod', () => {",
+              "  pm.expect(list).to.be.an('array').that.is.not.empty;",
+              "  list.forEach(o => {",
+              "    pm.expect(o.id).to.be.a('number');",
+              "    pm.expect(o.status).to.be.a('string');",
+              "    pm.expect(Number(o.totalAmount)).to.be.a('number').and.not.NaN;",
+              "  });",
+              "});",
+              "pm.test('Danh sách chứa đơn mua ngay vừa tạo (orderId)', () => {",
+              "  const ids = (list || []).map(o => String(o.id));",
+              "  pm.expect(ids).to.include(String(pm.environment.get('orderId')));",
+              "});",
+              "pm.test('Danh sách chứa đơn tạo từ giỏ (cartOrderId)', () => {",
+              "  const ids = (list || []).map(o => String(o.id));",
+              "  pm.expect(ids).to.include(String(pm.environment.get('cartOrderId')));",
+              "});",
+              "pm.test('Tổng tiền đơn trong danh sách khớp lúc tạo', () => {",
+              "  const o = (list || []).find(x => String(x.id) === String(pm.environment.get('orderId')));",
+              "  if (o) pm.expect(Number(o.totalAmount)).to.eql(Number(pm.environment.get('orderTotalAtCreate')));",
+              "});"
             ]
           }
         }
@@ -349,9 +520,42 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-06 (FR-ORD-04 · BR-11, BR-30, BR-34).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-06 HTTP 200', () => pm.response.to.have.status(200));",
+              "const o = J() || {};",
+              "pm.test('Đúng đơn (id trùng orderId)', () => pm.expect(String(o.id)).to.eql(String(pm.environment.get('orderId'))));",
+              "pm.test('OBS-001: orderNumber khi đọc lại == orderNumber lúc tạo', () => {",
+              "  pm.expect(o.orderNumber, 'orderNumber lúc đọc lại').to.eql(pm.environment.get('orderNumberAtCreate'));",
+              "});",
+              "pm.test('Tổng tiền khi đọc lại == lúc tạo', () => {",
+              "  pm.expect(Number(o.totalAmount)).to.eql(Number(pm.environment.get('orderTotalAtCreate')));",
+              "});",
+              "pm.test('Chi tiết có địa chỉ, phương thức thanh toán và danh sách hàng', () => {",
+              "  pm.expect(o.address, 'address').to.be.a('string').and.not.empty;",
+              "  pm.expect(o.paymentMethod, 'paymentMethod').to.be.a('string');",
+              "  pm.expect(o.items).to.be.an('array').that.is.not.empty;",
+              "});",
+              "console.log('OBS-001 | tạo:', pm.environment.get('orderNumberAtCreate'), '| đọc lại:', o.orderNumber);",
+              "// OBS-001 cho đơn tạo từ giỏ",
+              "const cid = pm.environment.get('cartOrderId');",
+              "if (cid) {",
+              "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + cid, method: 'GET',",
+              "    header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "    pm.test('OBS-001 (đơn từ giỏ): orderNumber đọc lại == lúc tạo', () => {",
+              "      pm.expect(r.json().orderNumber).to.eql(pm.environment.get('cartOrderNumber'));",
+              "    });",
+              "  });",
+              "}",
+              "// Không có JWT bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId'), method: 'GET' }, (e, r) => {",
+              "  pm.test('Không có JWT bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});",
+              "// Đơn không tồn tại",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/99999999', method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Đơn không tồn tại trả 404 (không phải 400/500)', () => pm.expect(r.code, 'HTTP ' + r.code).to.eql(404));",
+              "});"
             ]
           }
         }
@@ -386,9 +590,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-07 (FR-PAY-03 · BR-16, BR-27).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "// Đơn COD không ở PENDING_PAYMENT nên thanh toán lại phải bị từ chối",
+              "pm.test('API-ORD-07 COD: retry-payment bị từ chối (4xx) vì không chờ thanh toán', () => {",
+              "  pm.expect(pm.response.code).to.be.within(400, 499);",
+              "});",
+              "pm.test('Phản hồi có thông báo lỗi', () => {",
+              "  const b = J();",
+              "  pm.expect(b && (b.message || b.error), 'message').to.be.ok;",
+              "});",
+              "pm.test('Không sinh paymentUrl cho đơn COD', () => {",
+              "  const b = J();",
+              "  pm.expect(b && b.paymentUrl).to.not.be.ok;",
+              "});"
             ]
           }
         }
@@ -424,9 +639,30 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-08 (FR-ORD-05 · BR-31, BR-32, BR-33, BR-34, BR-37).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "// Q04: Buyer chỉ xác nhận FINISHED khi đơn đang SHIPPED. Đơn vừa tạo đang ở PLACED nên phải bị từ chối.",
+              "pm.test('API-ORD-08 Buyer FINISHED khi đơn chưa SHIPPED bị từ chối (400)', () => pm.response.to.have.status(400));",
+              "pm.test('Thông báo lỗi nêu điều kiện giao hàng', () => {",
+              "  const b = J();",
+              "  pm.expect(b && b.message, 'message').to.be.a('string').and.not.empty;",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId'), method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Trạng thái đơn không đổi sau khi bị từ chối', () => {",
+              "    pm.expect(r.json().status).to.eql(pm.environment.get('orderStatusAtCreate'));",
+              "  });",
+              "});",
+              "// Buyer gửi trạng thái ngoài FINISHED/CANCELLED (PREPARING) phải bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId') + '/status?status=PREPARING',",
+              "  method: 'PUT', header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Buyer không được tự chuyển PREPARING (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});",
+              "// Trạng thái không tồn tại",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId') + '/status?status=ABC',",
+              "  method: 'PUT', header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Trạng thái không hợp lệ bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -469,9 +705,25 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-09 (FR-ORD-05 · BR-16, BR-31, BR-33).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "// Hủy đơn tạo từ giỏ (cartOrderId) để không ảnh hưởng đơn mua ngay dùng cho các bước sau",
+              "pm.test('API-ORD-09 hủy đơn đang PLACED: HTTP 200 và có message', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(J().message, 'message').to.be.a('string').and.not.empty;",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('cartOrderId'), method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Sau khi hủy: đơn ở CANCELLED hoặc không còn truy vấn được', () => {",
+              "    if (r.code === 200) pm.expect(r.json().status).to.eql('CANCELLED');",
+              "    else pm.expect(r.code).to.be.within(400, 499);",
+              "  });",
+              "});",
+              "// Hủy lần 2 phải bị từ chối",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('cartOrderId'), method: 'DELETE',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Hủy lần hai bị từ chối (4xx)', () => pm.expect(r.code).to.be.within(400, 499));",
+              "});"
             ]
           }
         }
@@ -485,17 +737,17 @@
           }
         ],
         "url": {
-          "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+          "raw": "{{baseUrl}}/api/orders/{{cartOrderId}}",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "api",
             "orders",
-            "{{orderId}}"
+            "{{cartOrderId}}"
           ]
         },
-        "description": "- **Mã API:** API-ORD-09\n- **SRS (FR / BR):** FR-ORD-05 · BR-16, BR-31, BR-33\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** kiểm tra hủy đơn theo trạng thái\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+        "description": "- **Mã API:** API-ORD-09\n- **SRS (FR / BR):** FR-ORD-05 · BR-16, BR-31, BR-33\n- **Quyền:** Authenticated (JWT)\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** kiểm tra hủy đơn theo trạng thái\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng.\n\nGhi chú M2: request này hủy đơn tạo từ giỏ (cartOrderId), không hủy đơn mua ngay (orderId) để các bước sau còn dùng."
       }
     },
     {
@@ -506,9 +758,26 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-10 (FR-ORD-04 · BR-30, BR-34).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-10 HTTP 200', () => pm.response.to.have.status(200));",
+              "const list = toList(J());",
+              "pm.test('Trả về mảng đơn của Seller', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+              "pm.test('Mỗi đơn có orderId, status, totalPrice, items', () => {",
+              "  list.forEach(o => {",
+              "    pm.expect(o.orderId).to.be.a('number');",
+              "    pm.expect(o.status).to.be.a('string');",
+              "    pm.expect(o.items).to.be.an('array');",
+              "  });",
+              "});",
+              "pm.test('Seller thấy đơn mua ngay vừa tạo (productId thuộc shop của họ)', () => {",
+              "  const ids = list.map(o => String(o.orderId));",
+              "  pm.expect(ids).to.include(String(pm.environment.get('orderId')));",
+              "});",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/seller/orders', method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Buyer gọi /api/seller/orders bị từ chối (403)', () => pm.expect(r.code).to.be.oneOf([401, 403]));",
+              "});"
             ]
           }
         }
@@ -543,9 +812,25 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// TODO [M2 - Thành viên]: Bổ sung kiểm chứng cho API-ORD-11 (FR-ORD-04 · BR-32, BR-33, BR-34).",
-              "// Ví dụ: kiểm tra HTTP status, cấu trúc dữ liệu trả về, quyền truy cập và tác dụng phụ qua GET/Mailpit.",
-              "// Giữ nguyên bản gốc làm mẫu; nhân bản request cho các ca negative / phân quyền / giá trị biên."
+              "const J = () => { try { return pm.response.json(); } catch (e) { return null; } };",
+              "const toList = (b) => Array.isArray(b) ? b : (b && (b.data || b.content || b.orders)) || [];",
+              "pm.test('API-ORD-11 Seller PLACED → PREPARING: HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/orders/' + pm.environment.get('orderId'), method: 'GET',",
+              "  header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Buyer đọc lại thấy status = PREPARING', () => pm.expect(r.json().status).to.eql('PREPARING'));",
+              "  pm.test('orderNumber không đổi sau chuyển trạng thái', () =>",
+              "    pm.expect(r.json().orderNumber).to.eql(pm.environment.get('orderNumberAtCreate')));",
+              "});",
+              "// Q04: Seller không được tự xác nhận FINISHED (PREPARING → FINISHED không hợp lệ)",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/seller/orders/' + pm.environment.get('orderId') + '/status?status=FINISHED',",
+              "  method: 'PUT', header: { Authorization: 'Bearer ' + pm.variables.get('sellerToken') } }, (e, r) => {",
+              "  pm.test('Seller không được nhảy PREPARING → FINISHED (400)', () => pm.expect(r.code).to.eql(400));",
+              "});",
+              "// Buyer hủy đơn khi đang PREPARING vẫn hợp lệ theo code; ở đây chỉ kiểm tra seller khác không được đụng đơn",
+              "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/seller/orders/' + pm.environment.get('orderId') + '/status?status=SHIPPED',",
+              "  method: 'PUT', header: { Authorization: 'Bearer ' + pm.variables.get('buyerToken') } }, (e, r) => {",
+              "  pm.test('Buyer gọi API Seller đổi trạng thái bị từ chối (401/403)', () => pm.expect(r.code).to.be.oneOf([401, 403]));",
+              "});"
             ]
           }
         }
@@ -579,6 +864,40 @@
           ]
         },
         "description": "- **Mã API:** API-ORD-11\n- **SRS (FR / BR):** FR-ORD-04 · BR-32, BR-33, BR-34\n- **Quyền:** SELLER / ADMIN\n- **Profile & ENV:** Mặc định · ENV-01\n- **Lưu ý:** Đối chiếu Q04 (người bán không được tự xác nhận FINISHED)\n\nĐiền dữ liệu trên máy bạn. Đối chiếu SRS, bổ sung kiểm tra vào phần sau phản hồi và lưu bằng chứng đã che thông tin riêng."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "voucherCode",
+      "value": "KCPM10"
+    },
+    {
+      "key": "toDistrictId",
+      "value": "1542"
+    },
+    {
+      "key": "toWardCode",
+      "value": "21012"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Giá trị mặc định nếu environment chưa có (environment luôn được ưu tiên nếu đã đặt)",
+          "const defs = { productId: '1', voucherCode: 'KCPM10', toDistrictId: '1542', toWardCode: '21012' };",
+          "Object.keys(defs).forEach(k => {",
+          "  const cur = pm.environment.get(k);",
+          "  if (cur === undefined || cur === null || cur === '') pm.environment.set(k, defs[k]);",
+          "});"
+        ]
       }
     }
   ]
