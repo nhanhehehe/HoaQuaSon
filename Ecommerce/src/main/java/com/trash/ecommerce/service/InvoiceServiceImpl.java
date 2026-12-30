@@ -3,6 +3,7 @@ package com.trash.ecommerce.service;
 import com.trash.ecommerce.dto.InvoiceResponse;
 import com.trash.ecommerce.entity.*;
 import com.trash.ecommerce.exception.FindingUserError;
+import com.trash.ecommerce.exception.InvoiceAlreadyExistsException;
 import com.trash.ecommerce.exception.InvoiceNotFoundException;
 import com.trash.ecommerce.exception.OrderExistsException;
 import com.trash.ecommerce.exception.PaymentException;
@@ -48,7 +49,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         if (order.getOrderItems() == null || order.getOrderItems().isEmpty()) {
             throw new OrderExistsException("Order has no items");
         }
-        
+
+        if (invoiceRepository.existsByOrderId(orderId)) {
+            throw new InvoiceAlreadyExistsException("Đơn hàng đã có hóa đơn");
+        }
+
         Invoice invoice = new Invoice();
         Set<InvoiceItem> invoiceItems = new HashSet<>();
         BigDecimal totalPrice = BigDecimal.valueOf(0.0);
