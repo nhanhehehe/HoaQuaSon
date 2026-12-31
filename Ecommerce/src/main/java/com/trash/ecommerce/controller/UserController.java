@@ -266,23 +266,32 @@ public class UserController {
 
     // ========== SELLER: PRODUCT MANAGEMENT ==========
     @PostMapping("/products")
-    public ResponseEntity<ProductResponseDTO> createProduct(
+    public ResponseEntity<?> createProduct(
             @RequestHeader("Authorization") String token,
             @RequestPart("products") ProductRequestDTO productRequestDTO,
             @RequestPart("file") MultipartFile file,
             @RequestParam(required = false) Boolean publishToFacebook,
             @RequestParam(required = false) String facebookPageId
     ) {
+        Long sellerId;
         try {
             ensureSellerAccess(token);
-            Long sellerId = jwtService.extractId(token);
-            
+            sellerId = jwtService.extractId(token);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Token không hợp lệ"));
+        }
+
+        try {
             // Set Facebook publish parameters if provided
             if (publishToFacebook != null) {
                 productRequestDTO.setPublishToFacebook(publishToFacebook);
                 productRequestDTO.setFacebookPageId(facebookPageId);
             }
-            
+
             ProductResponseDTO productResponseDTO = productService.createProduct(productRequestDTO, file, sellerId);
             return ResponseEntity.ok(productResponseDTO);
         } catch (Exception e) {
