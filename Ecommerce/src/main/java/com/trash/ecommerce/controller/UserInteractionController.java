@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * REST Controller for User Interactions and Recommendations
@@ -71,23 +72,37 @@ public class UserInteractionController {
     }
     
     /**
-     * Get all user interactions for a specific product
-     * Useful for analytics or admin dashboards
-     * NOTE: May require ADMIN role in production
+     * Get all user interactions for a specific product (ADMIN only)
      */
     @GetMapping("/product/{productId}")
     public ResponseEntity<?> getProductInteractions(
+        @RequestHeader("Authorization") String token,
         @PathVariable Long productId
     ) {
         try {
+            ensureAdminAccess(token);
             var interactions = userInteractionService.getProductInteractions(productId);
-            return ResponseEntity.ok(java.util.Map.of(
+            return ResponseEntity.ok(Map.of(
                 "count", interactions.size(),
                 "data", interactions
             ));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
             logger.error("Error fetching product interactions", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    private void ensureAdminAccess(String token) {
+        Object rolesObj = jwtService.extractClaim(token, claims -> claims.get("roles"));
+        if (!(rolesObj instanceof List<?> roles)) {
+            throw new SecurityException("Chỉ quản trị viên (ADMIN) mới có quyền xem lịch sử tương tác sản phẩm");
+        }
+        boolean isAdmin = roles.stream().anyMatch(role -> "ADMIN".equalsIgnoreCase(String.valueOf(role)));
+        if (!isAdmin) {
+            throw new SecurityException("Chỉ quản trị viên (ADMIN) mới có quyền xem lịch sử tương tác sản phẩm");
         }
     }
 }

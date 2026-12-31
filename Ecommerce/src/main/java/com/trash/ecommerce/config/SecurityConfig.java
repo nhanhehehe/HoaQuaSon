@@ -3,6 +3,7 @@ package com.trash.ecommerce.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -68,6 +69,7 @@ public class SecurityConfig {
                         .requestMatchers("GET", "/api/stories").permitAll()
                         .requestMatchers("GET", "/api/stories/seller/**").permitAll()
                         .requestMatchers("/api/stories/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/interactions/product/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/admin/analytics/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated()
                 )

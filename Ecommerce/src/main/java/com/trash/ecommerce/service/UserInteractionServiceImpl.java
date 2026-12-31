@@ -3,6 +3,7 @@ package com.trash.ecommerce.service;
 import com.trash.ecommerce.entity.UserInteractions;
 import com.trash.ecommerce.entity.Users;
 import com.trash.ecommerce.dto.ProductDetailsResponseDTO;
+import com.trash.ecommerce.dto.ProductInteractionResponseDTO;
 import com.trash.ecommerce.entity.Product;
 import com.trash.ecommerce.repository.UserInteractionsRepository;
 import com.trash.ecommerce.repository.UserRepository;
@@ -90,8 +91,26 @@ public class UserInteractionServiceImpl implements UserInteractionService {
             .collect(Collectors.toList());
     }
 
-    public List<UserInteractions> getProductInteractions(Long productId) {
-        return userInteractionsRepository.findByProductId(productId);
+    @Override
+    @Transactional
+    public List<ProductInteractionResponseDTO> getProductInteractions(Long productId) {
+        return userInteractionsRepository.findByProductId(productId).stream()
+                .map(this::toProductInteractionDTO)
+                .toList();
+    }
+
+    private ProductInteractionResponseDTO toProductInteractionDTO(UserInteractions interaction) {
+        Users user = interaction.getUser();
+        Product product = interaction.getProduct();
+        return new ProductInteractionResponseDTO(
+                interaction.getId(),
+                user != null ? user.getId() : null,
+                user != null ? user.getEmail() : null,
+                user != null ? user.getFullName() : null,
+                product != null ? product.getId() : null,
+                product != null ? product.getProductName() : null,
+                interaction.getCreatedAt()
+        );
     }
 
     public List<UserInteractions> getUserProductInteractions(Long userId, Long productId) {
