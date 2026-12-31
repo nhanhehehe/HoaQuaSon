@@ -1,7 +1,7 @@
 package com.trash.ecommerce.service;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
@@ -11,6 +11,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import com.trash.ecommerce.entity.*;
@@ -32,6 +34,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ProductServiceImpl implements ProductService {
+
+    private static final Path UPLOAD_DIR = Paths.get("uploads").toAbsolutePath().normalize();
+    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif");
 
     @Autowired
     private ProductRepository productRepository;
@@ -90,19 +95,8 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO, MultipartFile file, Long sellerId) throws IOException {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("File is required");
-        }
-        
+        String fileResource = saveUploadedImage(file);
         Product product = new Product();
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || originalFilename.isEmpty()) {
-            throw new IllegalArgumentException("File name is required");
-        }
-        
-        String fileResource = UUID.randomUUID() + "_" + originalFilename;
-        Path path = Paths.get("uploads/" + fileResource);
-        Files.copy(file.getInputStream(), path);
 
         product.setPrice(productRequestDTO.getPrice());
         product.setProductName(productRequestDTO.getProductName());
@@ -182,24 +176,8 @@ public class ProductServiceImpl implements ProductService {
             () -> new ProductFingdingException("Product is not found")
         );
         if (file != null && !file.isEmpty()) {
-            // Delete old primary image file
-            String oldImgPath = product.getPrimaryImagePath();
-            if (oldImgPath != null && !oldImgPath.isEmpty()) {
-                Path oldFilePath = Paths.get("uploads/" + oldImgPath);
-                File oldFile = oldFilePath.toFile();
-                if (oldFile.exists()) {
-                    oldFile.delete();
-                }
-            }
-
-            String originalFilename = file.getOriginalFilename();
-            if (originalFilename == null || originalFilename.isEmpty()) {
-                throw new IllegalArgumentException("File name is required");
-            }
-            
-            String filename = UUID.randomUUID() + "_" + originalFilename;
-            Path uploadPath = Paths.get("uploads/" + filename);
-            Files.copy(file.getInputStream(), uploadPath, StandardCopyOption.REPLACE_EXISTING);
+            String filename = saveUploadedImage(file);
+            deleteProductImageQuietly(product.getPrimaryImagePath());
 
             // Remove old primary image record and add new one
             product.getImages().removeIf(img -> Boolean.TRUE.equals(img.getIsPrimary()));
@@ -377,5 +355,60 @@ public class ProductServiceImpl implements ProductService {
         return candidates.stream()
             .map(productMapper::mapperProduct)
             .toList();
+    }
+
+    private String saveUploadedImage(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("File is required");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.trim().isEmpty()) {
+            throw new IllegalArgumentException("File name is required");
+        }
+
+        String trimmedName = originalFilename.trim();
+        if (trimmedName.contains("..") || trimmedName.contains("/") || trimmedName.contains("\\")) {
+            throw new IllegalArgumentException("Invalid file name");
+        }
+
+        Path fileNamePath = Paths.get(trimmedName).getFileName();
+        if (fileNamePath == null) {
+            throw new IllegalArgumentException("Invalid file name");
+        }
+
+        String safeBaseName = fileNamePath.toString().replaceAll("[^a-zA-Z0-9._-]", "_");
+        int dotIndex = safeBaseName.lastIndexOf('.');
+        String extension = dotIndex >= 0 ? safeBaseName.substring(dotIndex).toLowerCase(Locale.ROOT) : "";
+        if (!ALLOWED_IMAGE_EXTENSIONS.contains(extension)) {
+            throw new IllegalArgumentException("Unsupported image file extension");
+        }
+
+        Files.createDirectories(UPLOAD_DIR);
+        String storedFilename = UUID.randomUUID() + "_" + safeBaseName;
+        Path targetPath = UPLOAD_DIR.resolve(storedFilename).normalize();
+        if (!targetPath.startsWith(UPLOAD_DIR)) {
+            throw new IllegalArgumentException("Invalid upload path");
+        }
+
+        try (InputStream inputStream = file.getInputStream()) {
+            Files.copy(inputStream, targetPath, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return storedFilename;
+    }
+
+    private void deleteProductImageQuietly(String imagePath) {
+        if (imagePath == null || imagePath.isBlank()) {
+            return;
+        }
+        Path oldFilePath = UPLOAD_DIR.resolve(imagePath).normalize();
+        if (!oldFilePath.startsWith(UPLOAD_DIR)) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(oldFilePath);
+        } catch (IOException ignored) {
+            // Best-effort cleanup of replaced primary image
+        }
     }
 }
