@@ -68,14 +68,14 @@ class PostData(BaseModel):
     defects: List[str]
     certifications: List[str]
     confidence: float
-    provider: Optional[str]
+    provider: Optional[str] = None
     title: str
     description: str
     hashtags: List[str]
     suggested_price_per_kg: int
     price_breakdown: PriceBreakdown
     similar_products: List[SimilarProduct]
-    market_avg: Optional[int]
+    market_avg: Optional[int] = None
     price_reasoning: str
 
 
