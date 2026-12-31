@@ -1073,7 +1073,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/farming-journal/media/..evil.jpg",
+              "raw": "{{baseUrl}}/api/farming-journal/media/evil..jpg",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1081,7 +1081,7 @@
                 "api",
                 "farming-journal",
                 "media",
-                "..evil.jpg"
+                "evil..jpg"
               ]
             },
             "description": "- **Mã API:** API-TRACE-07 (Security KCPM-29 — Filename chứa chuỗi `..`)\n- **Kỳ vọng:** HTTP 400."
