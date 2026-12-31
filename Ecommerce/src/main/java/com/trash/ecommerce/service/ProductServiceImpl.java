@@ -178,9 +178,22 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file) throws IOException {
+        return performUpdateProduct(productRequestDTO, id, file, null, true);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file, Long currentUserId, boolean isAdmin) throws IOException {
+        return performUpdateProduct(productRequestDTO, id, file, currentUserId, isAdmin);
+    }
+
+    private ProductResponseDTO performUpdateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file, Long currentUserId, boolean isAdmin) throws IOException {
         Product product = productRepository.findById(id).orElseThrow(
             () -> new ProductFingdingException("Product is not found")
         );
+        if (!isAdmin && (product.getSeller() == null || !product.getSeller().getId().equals(currentUserId))) {
+            throw new SecurityException("You can only update your own products");
+        }
         if (file != null && !file.isEmpty()) {
             // Delete old primary image file
             String oldImgPath = product.getPrimaryImagePath();
