@@ -24,12 +24,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Arrays;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/api/farming-journal")
@@ -37,27 +36,6 @@ import java.util.regex.Pattern;
 public class FarmingJournalController {
 
     private static final Path UPLOAD_DIR = Paths.get("uploads", "farming").toAbsolutePath().normalize();
-    private static final Pattern SAFE_FILENAME_PATTERN = Pattern.compile("^[\\w.-]{1,255}$");
-    private static final String KEY_SUCCESS = "success";
-    private static final String KEY_ERROR = "error";
-    private static final String EXT_JPG = ".jpg";
-    private static final String EXT_JPEG = ".jpeg";
-    private static final String EXT_PNG = ".png";
-    private static final String EXT_GIF = ".gif";
-    private static final String EXT_WEBP = ".webp";
-    private static final String EXT_MP4 = ".mp4";
-    private static final String EXT_WEBM = ".webm";
-    private static final String EXT_MOV = ".mov";
-
-    private static final Map<String, String> CONTENT_TYPE_EXTENSIONS = Map.of(
-            "image/jpeg", EXT_JPG,
-            "image/png", EXT_PNG,
-            "image/gif", EXT_GIF,
-            "image/webp", EXT_WEBP,
-            "video/mp4", EXT_MP4,
-            "video/webm", EXT_WEBM,
-            "video/quicktime", EXT_MOV
-    );
 
     private final FarmingJournalService farmingJournalService;
     private final ObjectMapper objectMapper;
@@ -92,28 +70,14 @@ public class FarmingJournalController {
 
         String imageUrl = null;
         if (image != null && !image.isEmpty()) {
-            String safeExtension = resolveSafeExtension(image.getOriginalFilename(), image.getContentType());
-            if (safeExtension == null) {
-                return ResponseEntity.badRequest().body(Map.of(
-                        KEY_SUCCESS, false,
-                        KEY_ERROR, "Invalid file name or unsupported file type"
-                ));
-            }
-            String filename = UUID.randomUUID() + safeExtension;
-            try {
-                Path uploadDir = UPLOAD_DIR;
-                Files.createDirectories(uploadDir);
-                Path target = uploadDir.resolve(filename).normalize();
-                if (!target.startsWith(uploadDir)) {
-                    return ResponseEntity.badRequest().body(Map.of(
-                            KEY_SUCCESS, false,
-                            KEY_ERROR, "Invalid file path"
-                    ));
-                }
-                try (InputStream inputStream = image.getInputStream()) {
-                    Files.copy(inputStream, target, StandardCopyOption.REPLACE_EXISTING);
-                }
-                imageUrl = "/uploads/farming/" + filename;
+            String orig = String.valueOf(image.getOriginalFilename());
+            String ext = !orig.contains("..") && !orig.contains("/") && !orig.contains("\\") && orig.indexOf('\0') < 0 && orig.lastIndexOf('.') >= 0 ? List.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm", ".mov").stream().filter(orig.substring(orig.lastIndexOf('.')).toLowerCase(Locale.ROOT)::equals).findFirst().orElse(null) : null;
+            if (ext == null) return ResponseEntity.badRequest().body(Map.of("success", false, "error", "Invalid file"));
+            String filename = UUID.randomUUID() + ext;
+            imageUrl = "/uploads/farming/" + filename;
+            try (InputStream in = image.getInputStream()) {
+                Files.createDirectories(UPLOAD_DIR);
+                Files.copy(in, UPLOAD_DIR.resolve(filename).normalize(), StandardCopyOption.REPLACE_EXISTING);
             } catch (Exception e) {
                 // Log but don't fail the entire request
                 imageUrl = null;
@@ -137,9 +101,8 @@ public class FarmingJournalController {
         try {
             MediaFile mediaFile = resolveMediaFile(mediaUrl);
             return buildMediaResponse(mediaFile, rangeHeader);
-        } catch (SecurityException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
+        } catch (SecurityException e) { return ResponseEntity.badRequest().build(); }
+        catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -151,9 +114,8 @@ public class FarmingJournalController {
         try {
             MediaFile mediaFile = resolveMediaFile(filename);
             return buildMediaResponse(mediaFile, rangeHeader);
-        } catch (SecurityException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (Exception e) {
+        } catch (SecurityException e) { return ResponseEntity.badRequest().build(); }
+        catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -254,34 +216,6 @@ public class FarmingJournalController {
         }
     }
 
-    private String resolveSafeExtension(String originalFilename, String contentType) {
-        if (originalFilename != null && !originalFilename.isBlank()) {
-            String trimmed = originalFilename.trim();
-            if (trimmed.contains("..") || trimmed.contains("/") || trimmed.contains("\\") || trimmed.indexOf('\0') >= 0) {
-                return null;
-            }
-            int dotIndex = trimmed.lastIndexOf('.');
-            if (dotIndex >= 0 && dotIndex < trimmed.length() - 1) {
-                String ext = trimmed.substring(dotIndex).toLowerCase(Locale.ROOT);
-                return switch (ext) {
-                    case EXT_JPG -> EXT_JPG;
-                    case EXT_JPEG -> EXT_JPEG;
-                    case EXT_PNG -> EXT_PNG;
-                    case EXT_GIF -> EXT_GIF;
-                    case EXT_WEBP -> EXT_WEBP;
-                    case EXT_MP4 -> EXT_MP4;
-                    case EXT_WEBM -> EXT_WEBM;
-                    case EXT_MOV -> EXT_MOV;
-                    default -> null;
-                };
-            }
-        }
-        if (contentType != null) {
-            return CONTENT_TYPE_EXTENSIONS.get(contentType.toLowerCase(Locale.ROOT));
-        }
-        return null;
-    }
-
     private MediaFile resolveMediaFile(String rawMediaUrl) {
         if (rawMediaUrl == null || rawMediaUrl.isBlank()) {
             throw new IllegalArgumentException("Thiếu URL media");
@@ -289,8 +223,7 @@ public class FarmingJournalController {
 
         String mediaUrl = rawMediaUrl.trim();
         if (mediaUrl.startsWith("/api/farming-journal/media")) {
-            int urlIndex = mediaUrl.indexOf("url=");
-            mediaUrl = urlIndex >= 0 ? mediaUrl.substring(urlIndex + 4) : "";
+            return resolveMediaFile(mediaUrl.substring(mediaUrl.indexOf("url=") >= 0 ? mediaUrl.indexOf("url=") + 4 : mediaUrl.length()));
         }
 
         String filename = mediaUrl;
@@ -300,39 +233,25 @@ public class FarmingJournalController {
             filename = mediaUrl.substring("uploads/farming/".length());
         }
 
-        if (filename.isBlank()
-                || filename.contains("..")
-                || filename.contains("/")
-                || filename.contains("\\")
-                || !SAFE_FILENAME_PATTERN.matcher(filename).matches()) {
-            throw new SecurityException("Tên tệp media không hợp lệ");
-        }
+        Path path = UPLOAD_DIR.resolve(filename).normalize();
+        if (filename.contains("..") || filename.contains("/") || filename.contains("\\") || !filename.matches("^[\\w.-]{1,255}$") || !path.startsWith(UPLOAD_DIR)) throw new SecurityException("Invalid media path");
 
-        Path uploadDir = UPLOAD_DIR;
-        Path resolved = uploadDir.resolve(filename).normalize();
-        if (!resolved.startsWith(uploadDir)) {
-            throw new SecurityException("Đường dẫn media không hợp lệ");
-        }
-
-        String contentType = detectContentType(resolved, filename);
-        return new MediaFile(resolved, resolved.getFileName().toString(), contentType);
-    }
-
-    private String detectContentType(Path resolved, String filename) {
+        String contentType;
         try {
-            String probed = Files.probeContentType(resolved);
-            if (probed != null) {
-                return probed;
-            }
+            contentType = Files.probeContentType(path);
         } catch (IOException ignored) {
-            // Fall back to extension-based content type
+            contentType = null;
         }
-        String lower = filename.toLowerCase(Locale.ROOT);
-        if (lower.endsWith(EXT_MP4)) return "video/mp4";
-        if (lower.endsWith(EXT_WEBM)) return "video/webm";
-        if (lower.endsWith(EXT_MOV)) return "video/quicktime";
-        if (lower.endsWith(EXT_PNG)) return "image/png";
-        return "image/jpeg";
+        if (contentType == null) {
+            String lower = filename.toLowerCase();
+            if (lower.endsWith(".mp4")) contentType = "video/mp4";
+            else if (lower.endsWith(".webm")) contentType = "video/webm";
+            else if (lower.endsWith(".mov")) contentType = "video/quicktime";
+            else if (lower.endsWith(".png")) contentType = "image/png";
+            else contentType = "image/jpeg";
+        }
+
+        return new MediaFile(path, path.getFileName().toString(), contentType);
     }
 
     private record MediaFile(Path path, String fileName, String contentType) {}

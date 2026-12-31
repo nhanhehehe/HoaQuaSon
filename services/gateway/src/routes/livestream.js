@@ -6,7 +6,6 @@ const { redis, redisPub } = require("../config/redis");
 const router = express.Router();
 const MEDIAMTX_API = process.env.MEDIAMTX_API || "http://localhost:9997";
 const SPRING_URL = process.env.SPRING_URL || "http://localhost:8080";
-const STREAM_KEY_REGEX = /^[\w-]{3,64}$/;
 
 // ══════════════════════════════════════════════════════════════
 // BƯỚC 1 — Xác thực & Tạo phòng Live
@@ -77,7 +76,7 @@ router.post("/auth/publish", async (req, res) => {
   try {
     const { path, action, ip } = req.body || {};
     // path = tên stream key từ MediaMTX (vd: "live-5-abc12345" hoặc "live-5-abc12345-aac")
-    let streamKey = (path || "").replace(/^\//, "");
+    let streamKey = (path || "").replace(/^\//, "").replaceAll(/[\r\n]/g, "");
 
     // Nếu là luồng transcode, lấy key gốc để check
     const originalKey = streamKey.replace(/-(opus|aac)$/, "");
@@ -88,16 +87,12 @@ router.post("/auth/publish", async (req, res) => {
       return res.status(200).send();
     }
 
-    const safeStreamKey = streamKey.replaceAll(/[\r\n]/g, "");
-    const safeOriginalKey = originalKey.replaceAll(/[\r\n]/g, "");
-    const safeIp = String(ip ?? "").replaceAll(/[\r\n]/g, "");
-
-    console.log(`[Livestream Auth] Publish request: key=${safeStreamKey}, ip=${safeIp}`);
+    console.log(`[Livestream Auth] Publish request: key=${streamKey}, ip=${String(ip ?? "").replaceAll(/[\r\n]/g, "")}`);
 
     // ── Kiểm tra stream key tồn tại trong Redis (chỉ cho publish) ──
     const session = await redis.get(`livestream:${originalKey}`);
     if (!session) {
-      console.warn(`[Livestream Auth] REJECTED — Stream key not found: ${safeOriginalKey}`);
+      console.warn(`[Livestream Auth] REJECTED — Stream key not found: ${originalKey}`);
       return res.status(401).send();
     }
 
@@ -106,7 +101,7 @@ router.post("/auth/publish", async (req, res) => {
     // ── Kiểm tra quyền Publish ──
     if (action === "publish") {
       if (parsed.status === "ENDED") {
-        console.warn(`[Livestream Auth] REJECTED — Stream already ended: ${safeOriginalKey}`);
+        console.warn(`[Livestream Auth] REJECTED — Stream already ended: ${originalKey}`);
         return res.status(403).send();
       }
 
@@ -125,9 +120,9 @@ router.post("/auth/publish", async (req, res) => {
           sellerId: parsed.sellerId,
         })).catch(() => {});
         
-        console.log(`[Livestream Auth] ACCEPTED — Publisher (Farmer) is LIVE: ${safeOriginalKey}`);
+        console.log(`[Livestream Auth] ACCEPTED — Publisher (Farmer) is LIVE: ${originalKey}`);
       } else {
-        console.log(`[Livestream Auth] ACCEPTED — Transcoder is publishing: ${safeStreamKey}`);
+        console.log(`[Livestream Auth] ACCEPTED — Transcoder is publishing: ${streamKey}`);
       }
     }
 
@@ -145,11 +140,10 @@ router.post("/auth/publish", async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 router.post("/auth/unpublish", async (req, res) => {
   try {
-    const { path } = req.body || {};
+    const { path } = req.body;
     const streamKey = (path || "").replace(/^\//, "");
-    const safeStreamKey = streamKey.replaceAll(/[\r\n]/g, "");
 
-    console.log(`[Livestream] Publisher disconnected: ${safeStreamKey}`);
+    console.log(`[Livestream] Publisher disconnected: ${streamKey}`);
 
     const session = await redis.get(`livestream:${streamKey}`);
     if (session) {
@@ -254,10 +248,8 @@ router.put("/:streamKey/products", async (req, res) => {
 // ══════════════════════════════════════════════════════════════
 router.post("/stop", async (req, res) => {
   try {
-    const { streamKey } = req.body || {};
-    if (typeof streamKey !== "string" || !STREAM_KEY_REGEX.test(streamKey)) {
-      return res.status(400).json({ success: false, error: "Invalid streamKey" });
-    }
+    const { streamKey } = req.body;
+    if (typeof streamKey !== "string" || !/^[\w-]{3,64}$/.test(streamKey)) return res.status(400).json({ success: false, error: "Invalid streamKey" });
     const session = await redis.get(`livestream:${streamKey}`);
     if (!session) return res.status(404).json({ success: false, error: "Stream not found" });
 
@@ -273,8 +265,7 @@ router.post("/stop", async (req, res) => {
     await redis.setex(`livestream:${streamKey}`, 3600, JSON.stringify(parsed));
 
     // ── Xóa path trên MediaMTX ──
-    const encodedStreamKey = encodeURIComponent(streamKey);
-    await axios.delete(`${MEDIAMTX_API}/v3/config/paths/delete/${encodedStreamKey}`).catch(() => {});
+    await axios.delete(`${MEDIAMTX_API}/v3/config/paths/delete/${encodeURIComponent(streamKey)}`).catch(() => {});
 
     // ── Broadcast stream:ended cho tất cả viewer ──
     redisPub.publish("live:stream-status", JSON.stringify({
