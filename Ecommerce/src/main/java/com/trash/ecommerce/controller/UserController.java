@@ -390,8 +390,12 @@ public class UserController {
             Long userId = jwtService.extractId(token);
             SellerApplicationResponseDTO response = sellerApplicationService.submit(userId, request);
             return ResponseEntity.ok(response);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Trạng thái hồ sơ không cho phép nộp lại"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Không thể gửi hồ sơ đăng ký"));
         }
     }
 

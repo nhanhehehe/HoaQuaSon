@@ -163,10 +163,16 @@ public class AdminController {
     ) {
         try {
             Long adminId = jwtService.extractId(token);
-            SellerApplicationResponseDTO response = sellerApplicationService.review(adminId, id, request.getAction(), request.getNote());
+            String action = request != null ? request.getAction() : null;
+            String note = request != null ? request.getNote() : null;
+            SellerApplicationResponseDTO response = sellerApplicationService.review(adminId, id, action, note);
             return ResponseEntity.ok(response);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Trạng thái hồ sơ không hợp lệ"));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Không thể xét duyệt hồ sơ"));
         }
     }
 
