@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 @RestController
 @RequestMapping("/api/admin")
@@ -178,13 +179,13 @@ public class AdminController {
             SellerApplication app = sellerApplicationRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy hồ sơ đăng ký"));
 
-            String normalizedType = type == null ? "" : type.trim().toLowerCase();
+            String normalizedType = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
             String documentUrl = switch (normalizedType) {
                 case "front" -> app.getIdCardFrontUrl();
                 case "back" -> app.getIdCardBackUrl();
-                case "license" -> app.getBusinessLicenseUrl();
+                case "license", "business-license" -> app.getBusinessLicenseUrl();
                 case "food-safety" -> app.getFoodSafetyDocumentUrl();
-                default -> throw new RuntimeException("Loại tài liệu không hợp lệ");
+                default -> throw new IllegalArgumentException("Loại tài liệu không hợp lệ");
             };
 
             if (documentUrl == null || documentUrl.isBlank()) {
@@ -206,7 +207,7 @@ public class AdminController {
                     .body(file.content());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Không thể tải tài liệu"));
         }
     }
 }
