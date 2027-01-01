@@ -2,6 +2,7 @@ package com.trash.ecommerce.controller;
 
 import com.trash.ecommerce.dto.ReturnRequestCreateDTO;
 import com.trash.ecommerce.dto.ReturnRequestDTO;
+import com.trash.ecommerce.exception.AccessDeniedException;
 import com.trash.ecommerce.service.JwtService;
 import com.trash.ecommerce.service.ReturnService;
 import org.slf4j.Logger;
@@ -36,7 +37,7 @@ public class ReturnController {
         } catch (Exception e) {
             logger.error("Error creating return request", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Lỗi tạo yêu cầu trả hàng"));
         }
     }
 
@@ -108,10 +109,14 @@ public class ReturnController {
             Long userId = jwtService.extractId(token);
             ReturnRequestDTO result = returnService.getReturnById(userId, returnId);
             return ResponseEntity.ok(result);
+        } catch (AccessDeniedException e) {
+            logger.warn("Access denied getting return request {}: {}", returnId, e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Access denied"));
         } catch (Exception e) {
             logger.error("Error getting return request", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Lỗi lấy thông tin yêu cầu trả hàng"));
         }
     }
 }

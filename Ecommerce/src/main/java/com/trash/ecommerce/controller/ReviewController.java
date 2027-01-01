@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -301,6 +302,10 @@ public class ReviewController {
             Long userId = jwtService.extractId(token);
             reviewService.deleteComment(userId, productId, reviewId);
             return ResponseEntity.ok(Map.of("message", "Xóa đánh giá thành công"));
+        } catch (AccessDeniedException e) {
+            logger.warn("deleteReview access denied: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Access denied"));
         } catch (Exception e) {
             logger.error("deleteReview has errors", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
