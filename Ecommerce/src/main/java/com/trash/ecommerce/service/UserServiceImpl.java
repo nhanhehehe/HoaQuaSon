@@ -159,9 +159,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDTO logout(Long userId) {
+    public UserResponseDTO logout(Long userId, String accessToken) {
         String key = "refresh:" + String.valueOf(userId);
         redisTemplate.delete(key);
+        jwtService.blacklistToken(accessToken);
         return new UserResponseDTO("Success");
     }
 

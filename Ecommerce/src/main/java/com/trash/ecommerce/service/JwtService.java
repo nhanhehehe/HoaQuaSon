@@ -25,6 +25,7 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
+    private static final String BLACKLIST_KEY_PREFIX = "blacklist:jwt:";
     private final String secretKey;
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
@@ -141,11 +142,48 @@ public class JwtService {
             return false;
         }
         try {
+            if (isTokenBlacklisted(token)) {
+                return false;
+            }
             String username = extractUsername(token);
             return username != null && username.equals(userDetails.getUsername()) && !isExpiration(token);
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public void blacklistToken(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            return;
+        }
+        String cleanToken = removeBearerPrefix(token).trim();
+        if (cleanToken.isEmpty()) {
+            return;
+        }
+        Date expiration = extractExpiration(cleanToken);
+        if (expiration == null) {
+            return;
+        }
+        long remainingMillis = expiration.getTime() - System.currentTimeMillis();
+        if (remainingMillis > 0) {
+            redisTemplate.opsForValue().set(
+                    BLACKLIST_KEY_PREFIX + cleanToken,
+                    "revoked",
+                    remainingMillis,
+                    TimeUnit.MILLISECONDS
+            );
+        }
+    }
+
+    public boolean isTokenBlacklisted(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            return false;
+        }
+        String cleanToken = removeBearerPrefix(token).trim();
+        if (cleanToken.isEmpty()) {
+            return false;
+        }
+        return Boolean.TRUE.equals(redisTemplate.hasKey(BLACKLIST_KEY_PREFIX + cleanToken));
     }
 
     public boolean isExpiration(String token) {
