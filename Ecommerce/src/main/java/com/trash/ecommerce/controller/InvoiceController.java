@@ -1,6 +1,7 @@
 package com.trash.ecommerce.controller;
 
 import com.trash.ecommerce.dto.InvoiceResponse;
+import com.trash.ecommerce.exception.InvoiceAlreadyExistsException;
 import com.trash.ecommerce.service.InvoiceService;
 import com.trash.ecommerce.service.JwtService;
 import org.slf4j.Logger;
@@ -29,6 +30,13 @@ public class InvoiceController {
             Long userId = jwtService.extractId(token);
             InvoiceResponse invoice = invoiceService.createInvoice(userId, orderId, paymentMethodId);
             return ResponseEntity.ok(invoice);
+        } catch (InvoiceAlreadyExistsException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(java.util.Map.of("message", e.getMessage()));
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            logger.error("Invoice violates a database constraint", e);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(java.util.Map.of("message", "Không thể tạo hóa đơn do dữ liệu bị trùng"));
         } catch (Exception e) {
             logger.error("Generated invoice has some errors", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)

@@ -57,7 +57,9 @@ public class ProductServiceImpl implements ProductService {
     private FacebookIntegrationService facebookIntegrationService;
     @Autowired
     private FacebookPageCredentialRepository facebookPageCredentialRepository;
-    
+    @Autowired
+    private FarmingBatchRepository farmingBatchRepository;
+
     @Override
     public ProductDetailsResponseDTO findProductById(Long id) {
         ProductDetailsResponseDTO productDTO = new ProductDetailsResponseDTO();
@@ -95,9 +97,25 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO, MultipartFile file, Long sellerId) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("File is required");
+        }
+
+        validateProductInputForCreate(productRequestDTO, sellerId);
+
+        // Category & Seller validated before writing file
+        Category category = null;
+        if (productRequestDTO.getCategoryId() != null) {
+            category = categoryRepository.findById(productRequestDTO.getCategoryId())
+                    .orElseThrow(() -> new ProductFingdingException("Category not found"));
+        }
+        Users seller = null;
+        if (sellerId != null) {
+            seller = userRepository.findById(sellerId)
+                    .orElseThrow(() -> new FindingUserError("Seller not found"));
+        }
         String fileResource = saveUploadedImage(file);
         Product product = new Product();
-
         product.setPrice(productRequestDTO.getPrice());
         product.setProductName(productRequestDTO.getProductName());
         product.setUnitWeightGrams(productRequestDTO.getUnitWeightGrams());
@@ -107,20 +125,8 @@ public class ProductServiceImpl implements ProductService {
         product.setDescription(productRequestDTO.getDescription());
         product.setBatchId(productRequestDTO.getBatchId());
         product.setOrigin(productRequestDTO.getOrigin());
-
-        // Category
-        if (productRequestDTO.getCategoryId() != null) {
-            Category category = categoryRepository.findById(productRequestDTO.getCategoryId())
-                    .orElseThrow(() -> new ProductFingdingException("Category not found"));
-            product.setCategory(category);
-        }
-
-        // Seller
-        if (sellerId != null) {
-            Users seller = userRepository.findById(sellerId)
-                    .orElseThrow(() -> new FindingUserError("Seller not found"));
-            product.setSeller(seller);
-        }
+        product.setCategory(category);
+        product.setSeller(seller);
 
         product = productRepository.save(product);
 
@@ -169,12 +175,50 @@ public class ProductServiceImpl implements ProductService {
         return response;
     }
 
+    private void validateProductInputForCreate(ProductRequestDTO dto, Long sellerId) {
+        if (dto == null) {
+            throw new IllegalArgumentException("Product payload is required");
+        }
+        if (dto.getPrice() == null || dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Product price must be greater than 0");
+        }
+        if (dto.getQuantity() != null && dto.getQuantity() < 0) {
+            throw new IllegalArgumentException("Product quantity cannot be negative");
+        }
+        String rawBatchId = dto.getBatchId();
+        if (rawBatchId != null && !rawBatchId.isBlank()) {
+            String normalizedBatchId = rawBatchId.trim();
+            if (normalizedBatchId.startsWith("-")) {
+                throw new IllegalArgumentException("Invalid batchId");
+            }
+            FarmingBatch batch = farmingBatchRepository.findByBatchId(normalizedBatchId)
+                    .orElseThrow(() -> new IllegalArgumentException("Batch not found: " + normalizedBatchId));
+            if (sellerId != null && !batch.getSellerId().equals(sellerId)) {
+                throw new IllegalArgumentException("Batch does not belong to current seller");
+            }
+            dto.setBatchId(normalizedBatchId);
+        }
+    }
+
     @Override
     @Transactional
     public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file) throws IOException {
+        return performUpdateProduct(productRequestDTO, id, file, null, true);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file, Long currentUserId, boolean isAdmin) throws IOException {
+        return performUpdateProduct(productRequestDTO, id, file, currentUserId, isAdmin);
+    }
+
+    private ProductResponseDTO performUpdateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file, Long currentUserId, boolean isAdmin) throws IOException {
         Product product = productRepository.findById(id).orElseThrow(
             () -> new ProductFingdingException("Product is not found")
         );
+        if (!isAdmin && (product.getSeller() == null || !product.getSeller().getId().equals(currentUserId))) {
+            throw new SecurityException("You can only update your own products");
+        }
         if (file != null && !file.isEmpty()) {
             String filename = saveUploadedImage(file);
             deleteProductImageQuietly(product.getPrimaryImagePath());

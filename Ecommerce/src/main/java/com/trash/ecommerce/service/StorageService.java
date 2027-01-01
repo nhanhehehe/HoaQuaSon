@@ -3,6 +3,8 @@ package com.trash.ecommerce.service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Objects;
 
 public interface StorageService {
     String uploadSellerDocument(Long userId, MultipartFile file, String category) throws IOException;
@@ -25,5 +27,32 @@ public interface StorageService {
      */
     DocumentFile downloadReviewMedia(String mediaUrl);
 
-    record DocumentFile(byte[] content, String contentType, String fileName) {}
+    record DocumentFile(byte[] content, String contentType, String fileName) {
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof DocumentFile that)) {
+                return false;
+            }
+            return Arrays.equals(content, that.content)
+                    && Objects.equals(contentType, that.contentType)
+                    && Objects.equals(fileName, that.fileName);
+        }
+
+        @Override
+        public int hashCode() {
+            int result = Objects.hash(contentType, fileName);
+            result = 31 * result + Arrays.hashCode(content);
+            return result;
+        }
+
+        @Override
+        public String toString() {
+            return "DocumentFile[contentLength=" + (content != null ? content.length : 0)
+                    + ", contentType=" + contentType
+                    + ", fileName=" + fileName + "]";
+        }
+    }
 }

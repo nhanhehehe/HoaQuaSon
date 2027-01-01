@@ -10,6 +10,7 @@ import com.trash.ecommerce.repository.SellerApplicationRepository;
 import com.trash.ecommerce.repository.TrustScoreRepository;
 import com.trash.ecommerce.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.net.URLEncoder;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -42,8 +44,12 @@ public class ShopController {
     @GetMapping("/{sellerId}")
     public ResponseEntity<?> getShopProfile(@PathVariable Long sellerId) {
         try {
-            Users seller = userRepository.findById(sellerId)
-                    .orElseThrow(() -> new RuntimeException("Nông hộ không tồn tại"));
+            Optional<Users> sellerOpt = userRepository.findById(sellerId);
+            if (sellerOpt.isEmpty() || !isSeller(sellerOpt.get())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("message", "Nông hộ không tồn tại"));
+            }
+            Users seller = sellerOpt.get();
 
             Map<String, Object> profile = new HashMap<>();
             profile.put("sellerId", seller.getId());
@@ -100,6 +106,11 @@ public class ShopController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
+    }
+
+    private boolean isSeller(Users user) {
+        return user.getRoles() != null && user.getRoles().stream()
+                .anyMatch(role -> "SELLER".equalsIgnoreCase(role.getRoleName()));
     }
 
     private String resolveMediaUrlForClient(String rawUrl) {

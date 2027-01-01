@@ -3,6 +3,7 @@ package com.trash.ecommerce.service;
 import com.trash.ecommerce.dto.ReturnRequestCreateDTO;
 import com.trash.ecommerce.dto.ReturnRequestDTO;
 import com.trash.ecommerce.entity.*;
+import com.trash.ecommerce.exception.AccessDeniedException;
 import com.trash.ecommerce.repository.OrderRepository;
 import com.trash.ecommerce.repository.ReturnRequestRepository;
 import com.trash.ecommerce.repository.SellerApplicationRepository;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
@@ -71,6 +73,15 @@ public class ReturnServiceImpl implements ReturnService {
             throw new RuntimeException("A return request already exists for this order");
         }
 
+        // Preserve null -> order.totalPrice fallback for frontend full-order returns, then validate bounds strictly
+        BigDecimal orderTotal = order.getTotalPrice();
+        BigDecimal refundAmount = dto.getRefundAmount() != null ? dto.getRefundAmount() : orderTotal;
+        if (orderTotal == null || refundAmount == null
+                || refundAmount.compareTo(BigDecimal.ZERO) <= 0
+                || refundAmount.compareTo(orderTotal) > 0) {
+            throw new IllegalArgumentException("Số tiền hoàn phải lớn hơn 0 và không vượt quá tổng tiền đơn hàng");
+        }
+
         Users seller = resolveSeller(order);
 
         Users buyer = userRepository.findById(buyerId)
@@ -83,7 +94,7 @@ public class ReturnServiceImpl implements ReturnService {
         rr.setReasonCode(dto.getReasonCode());
         rr.setDescription(dto.getDescription());
         rr.setEvidenceUrls(normalizeEvidenceUrls(dto.getEvidenceUrls()));
-        rr.setRefundAmount(dto.getRefundAmount() != null ? dto.getRefundAmount() : order.getTotalPrice());
+        rr.setRefundAmount(refundAmount);
         rr.setStatus(ReturnStatus.PENDING);
         rr.setDeadline(deadline);
 
@@ -249,11 +260,24 @@ public class ReturnServiceImpl implements ReturnService {
         ReturnRequest rr = returnRequestRepository.findById(returnId)
                 .orElseThrow(() -> new RuntimeException("Return request not found"));
 
-        if (!rr.getBuyer().getId().equals(userId) && !rr.getSeller().getId().equals(userId)) {
-            throw new RuntimeException("Access denied");
+        boolean isBuyer = rr.getBuyer() != null && userId != null && userId.equals(rr.getBuyer().getId());
+        boolean isSeller = rr.getSeller() != null && userId != null && userId.equals(rr.getSeller().getId());
+        if (!isBuyer && !isSeller && !isAdmin(userId)) {
+            throw new AccessDeniedException("Access denied");
         }
 
         return toDTO(rr);
+    }
+
+    private boolean isAdmin(Long userId) {
+        if (userId == null) {
+            return false;
+        }
+        return userRepository.findById(userId)
+                .map(Users::getRoles)
+                .stream()
+                .flatMap(java.util.Collection::stream)
+                .anyMatch(role -> role != null && "ADMIN".equalsIgnoreCase(role.getRoleName()));
     }
 
     private ReturnRequestDTO toDTO(ReturnRequest rr) {
