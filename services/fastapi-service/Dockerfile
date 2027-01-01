@@ -17,17 +17,17 @@ RUN pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes -r
 
 # Pre-download embedding model into image (avoids ~1GB download on every container start)
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-base')" \
-    && chown -R app:app /app /opt/hf-cache
+    && chown -R app:app /opt/hf-cache
 
-# Copy only runtime source files (avoid recursive COPY . .)
-COPY --chown=app:app main.py config.py models.py ./
-COPY --chown=app:app routers/ ./routers/
-COPY --chown=app:app core/ ./core/
-COPY --chown=app:app services/ ./services/
-COPY --chown=app:app chatbot/ ./chatbot/
-COPY --chown=app:app ai-service/app/__init__.py ./ai-service/app/__init__.py
-COPY --chown=app:app ai-service/app/storage/__init__.py ./ai-service/app/storage/__init__.py
-COPY --chown=app:app ai-service/app/storage/qdrant_client.py ./ai-service/app/storage/qdrant_client.py
+# Copy only runtime source files as root-owned read-only for app (avoid recursive COPY . . & non-root write)
+COPY main.py config.py models.py ./
+COPY routers/ ./routers/
+COPY core/ ./core/
+COPY services/ ./services/
+COPY chatbot/ ./chatbot/
+COPY ai-service/app/__init__.py ./ai-service/app/__init__.py
+COPY ai-service/app/storage/__init__.py ./ai-service/app/storage/__init__.py
+COPY ai-service/app/storage/qdrant_client.py ./ai-service/app/storage/qdrant_client.py
 
 USER app
 
