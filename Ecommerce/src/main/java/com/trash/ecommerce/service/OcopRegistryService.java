@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.trash.ecommerce.entity.OcopRegistryEntry;
 import com.trash.ecommerce.entity.Product;
+import com.trash.ecommerce.exception.ProductFingdingException;
 import com.trash.ecommerce.repository.OcopRegistryEntryRepository;
 import com.trash.ecommerce.repository.ProductRepository;
 import org.jsoup.Jsoup;
@@ -112,7 +113,7 @@ public class OcopRegistryService {
 
     public Map<String, Object> verifyByProductId(Long productId) {
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sản phẩm"));
+                .orElseThrow(() -> new ProductFingdingException("Không tìm thấy sản phẩm"));
 
         String producerName = "";
         if (product.getSeller() != null) {
