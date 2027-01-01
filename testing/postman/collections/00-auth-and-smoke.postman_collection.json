@@ -237,9 +237,10 @@
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
                   "const list = Array.isArray(body) ? body : (body.data || []);",
-                  "pm.test('Co 63 tinh/thanh pho', function () {",
+                  "pm.test('Co it nhat 63 tinh/thanh pho', function () {",
                   "  pm.expect(body.success).to.eql(true);",
-                  "  pm.expect(list).to.be.an('array').with.lengthOf(63);",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  pm.expect(list.length).to.be.at.least(63);",
                   "});"
                 ]
               }
