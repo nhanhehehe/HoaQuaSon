@@ -16,6 +16,7 @@ public class TokenCryptoUtil {
     private static final String AES_ALGO = "AES/GCM/NoPadding";
     private static final int GCM_TAG_LENGTH = 128;
     private static final int IV_LENGTH = 12;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Value("${facebook.token.encryption-key:hoaquason_facebook_token_key_32b!}")
     private String encryptionKey;
@@ -24,7 +25,7 @@ public class TokenCryptoUtil {
         try {
             byte[] keyBytes = normalizedKey(encryptionKey);
             byte[] iv = new byte[IV_LENGTH];
-            new SecureRandom().nextBytes(iv);
+            SECURE_RANDOM.nextBytes(iv);
 
             Cipher cipher = Cipher.getInstance(AES_ALGO);
             SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");

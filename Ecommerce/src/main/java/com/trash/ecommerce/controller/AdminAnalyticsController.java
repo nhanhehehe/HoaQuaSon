@@ -21,6 +21,14 @@ import java.util.*;
 @RequestMapping("/api/admin/analytics")
 public class AdminAnalyticsController {
 
+    private static final int MIN_TOP_LIMIT = 1;
+    private static final int MAX_TOP_LIMIT = 100;
+    private static final String INVALID_LIMIT_MESSAGE = "Tham số limit phải nằm trong khoảng từ 1 đến 100";
+
+    private boolean isInvalidTopLimit(int limit) {
+        return limit < MIN_TOP_LIMIT || limit > MAX_TOP_LIMIT;
+    }
+
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -98,6 +106,9 @@ public class AdminAnalyticsController {
     public ResponseEntity<?> getTopProducts(
             @RequestHeader("Authorization") String token,
             @RequestParam(defaultValue = "10") int limit) {
+        if (isInvalidTopLimit(limit)) {
+            return ResponseEntity.badRequest().body(Map.of("message", INVALID_LIMIT_MESSAGE));
+        }
         try {
             var allOrders = orderRepository.findAll();
             Map<Long, Map<String, Object>> productStats = new LinkedHashMap<>();
@@ -128,7 +139,8 @@ public class AdminAnalyticsController {
 
             return ResponseEntity.ok(sorted);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Không thể thống kê top sản phẩm"));
         }
     }
 
@@ -136,6 +148,9 @@ public class AdminAnalyticsController {
     public ResponseEntity<?> getTopSellers(
             @RequestHeader("Authorization") String token,
             @RequestParam(defaultValue = "10") int limit) {
+        if (isInvalidTopLimit(limit)) {
+            return ResponseEntity.badRequest().body(Map.of("message", INVALID_LIMIT_MESSAGE));
+        }
         try {
             var products = productRepository.findAll();
             Map<Long, Map<String, Object>> sellerStats = new LinkedHashMap<>();
@@ -195,7 +210,8 @@ public class AdminAnalyticsController {
 
             return ResponseEntity.ok(sorted);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Không thể thống kê top nhà bán"));
         }
     }
 

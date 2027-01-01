@@ -76,7 +76,7 @@ router.post("/auth/publish", async (req, res) => {
   try {
     const { path, action, ip } = req.body || {};
     // path = tên stream key từ MediaMTX (vd: "live-5-abc12345" hoặc "live-5-abc12345-aac")
-    let streamKey = (path || "").replace(/^\//, "");
+    let streamKey = (path || "").replace(/^\//, "").replaceAll(/[\r\n]/g, "");
 
     // Nếu là luồng transcode, lấy key gốc để check
     const originalKey = streamKey.replace(/-(opus|aac)$/, "");
@@ -87,7 +87,7 @@ router.post("/auth/publish", async (req, res) => {
       return res.status(200).send();
     }
 
-    console.log(`[Livestream Auth] Publish request: key=${streamKey}, ip=${ip}`);
+    console.log(`[Livestream Auth] Publish request: key=${streamKey}, ip=${String(ip ?? "").replaceAll(/[\r\n]/g, "")}`);
 
     // ── Kiểm tra stream key tồn tại trong Redis (chỉ cho publish) ──
     const session = await redis.get(`livestream:${originalKey}`);
@@ -249,6 +249,7 @@ router.put("/:streamKey/products", async (req, res) => {
 router.post("/stop", async (req, res) => {
   try {
     const { streamKey } = req.body;
+    if (typeof streamKey !== "string" || !/^[\w-]{3,64}$/.test(streamKey)) return res.status(400).json({ success: false, error: "Invalid streamKey" });
     const session = await redis.get(`livestream:${streamKey}`);
     if (!session) return res.status(404).json({ success: false, error: "Stream not found" });
 
@@ -264,7 +265,7 @@ router.post("/stop", async (req, res) => {
     await redis.setex(`livestream:${streamKey}`, 3600, JSON.stringify(parsed));
 
     // ── Xóa path trên MediaMTX ──
-    await axios.delete(`${MEDIAMTX_API}/v3/config/paths/delete/${streamKey}`).catch(() => {});
+    await axios.delete(`${MEDIAMTX_API}/v3/config/paths/delete/${encodeURIComponent(streamKey)}`).catch(() => {});
 
     // ── Broadcast stream:ended cho tất cả viewer ──
     redisPub.publish("live:stream-status", JSON.stringify({
@@ -321,6 +322,10 @@ router.post("/:streamKey/order", async (req, res) => {
       streamKey,
     }, { headers: { Authorization: req.headers.authorization } });
 
+    const orderId = orderRes.data?.orderId;
+    const orderNumber = orderRes.data?.orderNumber;
+    const orderStatus = orderRes.data?.status;
+
     // ── Broadcast sự kiện đặt hàng qua Redis Pub/Sub ──
     // Farmer nhận notification, viewer thấy overlay "Có người vừa đặt hàng"
     const payload = {
@@ -329,17 +334,35 @@ router.post("/:streamKey/order", async (req, res) => {
       buyerName,
       productId,
       quantity,
-      orderId: orderRes.data?.orderId,
+      orderId,
+      orderNumber,
       timestamp: new Date().toISOString(),
     };
     redisPub.publish("live:order", JSON.stringify(payload)).catch(() => {});
 
-    res.json({ success: true, data: { message: "Đặt hàng thành công!", orderId: orderRes.data?.orderId } });
+    res.json({
+      success: true,
+      data: {
+        message: "Đặt hàng thành công!",
+        orderId,
+        orderNumber,
+        status: orderStatus,
+      },
+    });
   } catch (err) {
     console.error("[Livestream] Live Order Error:", err.message);
-    // ── Xử lý lỗi hết hàng từ Spring backend ──
+    // ── Xử lý lỗi hết hàng / lỗi nghiệp vụ từ Spring backend ──
     if (err.response?.status === 409) {
-      return res.status(409).json({ success: false, error: "Sản phẩm đã hết hàng" });
+      return res.status(409).json({
+        success: false,
+        error: err.response.data?.error || "Sản phẩm đã hết hàng",
+      });
+    }
+    if (err.response?.status === 400) {
+      return res.status(400).json({
+        success: false,
+        error: err.response.data?.error || "Yêu cầu đặt hàng không hợp lệ",
+      });
     }
     res.status(500).json({ success: false, error: "Không thể đặt hàng lúc này" });
   }

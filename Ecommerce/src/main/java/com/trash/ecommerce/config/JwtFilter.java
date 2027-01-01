@@ -35,11 +35,15 @@ public class JwtFilter extends OncePerRequestFilter {
         String username = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            try {
-                username = jwtService.extractUsername(token);
-            } catch (Exception e) {
-                // Invalid/expired token — treat as unauthenticated
+            if (jwtService.isTokenBlacklisted(token)) {
                 token = null;
+            } else {
+                try {
+                    username = jwtService.extractUsername(token);
+                } catch (Exception e) {
+                    // Invalid/expired token — treat as unauthenticated
+                    token = null;
+                }
             }
         }
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {

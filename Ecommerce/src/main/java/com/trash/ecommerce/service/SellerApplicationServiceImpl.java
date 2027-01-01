@@ -60,7 +60,20 @@ public class SellerApplicationServiceImpl implements SellerApplicationService {
         Users user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy người dùng"));
 
-        SellerApplication app = sellerApplicationRepository.findByUserId(userId).orElseGet(SellerApplication::new);
+        Optional<SellerApplication> existingOpt = sellerApplicationRepository.findByUserId(userId);
+        if (existingOpt.isPresent()) {
+            SellerApplicationStatus currentStatus = existingOpt.get().getStatus();
+            if (currentStatus == SellerApplicationStatus.APPROVED) {
+                throw new IllegalStateException("Hồ sơ đăng ký người bán đã được phê duyệt, không thể nộp lại");
+            }
+            if (currentStatus == SellerApplicationStatus.UNDER_REVIEW) {
+                throw new IllegalStateException("Hồ sơ đang được xét duyệt, không thể nộp lại");
+            }
+            if (currentStatus == SellerApplicationStatus.SUBMITTED) {
+                throw new IllegalStateException("Hồ sơ đã được nộp và đang chờ xét duyệt, không thể nộp lại");
+            }
+        }
+        SellerApplication app = existingOpt.orElseGet(SellerApplication::new);
 
         if (sellerApplicationRepository.existsByShopNameIgnoreCaseAndUserIdNot(request.getShopName().trim(), userId)) {
             throw new RuntimeException("Tên shop đã tồn tại, vui lòng chọn tên khác");
@@ -202,9 +215,14 @@ public class SellerApplicationServiceImpl implements SellerApplicationService {
     @Transactional
     public SellerApplicationResponseDTO review(Long adminId, Long applicationId, String action, String note) {
         SellerApplication app = sellerApplicationRepository.findById(applicationId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy hồ sơ đăng ký"));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ đăng ký"));
         Users admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy admin"));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy admin"));
+
+        if (app.getStatus() != SellerApplicationStatus.UNDER_REVIEW) {
+            throw new IllegalStateException(
+                    "Chỉ có thể xét duyệt hồ sơ đang ở trạng thái UNDER_REVIEW (hiện tại: " + app.getStatus() + ")");
+        }
 
         String normalizedAction = Optional.ofNullable(action).orElse("").trim().toUpperCase(Locale.ROOT);
         switch (normalizedAction) {
@@ -239,7 +257,7 @@ public class SellerApplicationServiceImpl implements SellerApplicationService {
                         "Chào bạn,\n\nHồ sơ đăng ký người bán của bạn hiện chưa được duyệt.\nGhi chú: " + Optional.ofNullable(trimOrNull(note)).orElse("Không có") + "\n\nBạn có thể cập nhật và gửi lại hồ sơ.\n\nTrân trọng,\nHoa Quả Sơn"
                     );
             }
-            default -> throw new RuntimeException("Hành động duyệt không hợp lệ. Dùng APPROVE hoặc REJECT");
+            default -> throw new IllegalArgumentException("Hành động duyệt không hợp lệ. Dùng APPROVE hoặc REJECT");
         }
 
         app.setReviewNote(trimOrNull(note));
