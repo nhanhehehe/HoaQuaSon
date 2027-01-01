@@ -120,13 +120,11 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> logout(
             @RequestHeader("Authorization") String token
     ) {
-        System.out.println("LOGOUT");
         Long userId = jwtService.extractId(token);
         try {
-            com.trash.ecommerce.dto.UserResponseDTO userResponseDTO = userService.logout(userId);
+            UserResponseDTO userResponseDTO = userService.logout(userId, token);
             return ResponseEntity.ok(userResponseDTO);
         } catch (Exception e) {
-
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }

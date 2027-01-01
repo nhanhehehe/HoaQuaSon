@@ -15,7 +15,7 @@ public interface UserService {
     public List<UserProfileDTO> findAllUser(int noPage, int sizePage);
     public UserRegisterResponseDTO register(UserRegisterRequestDTO user);
     public UserLoginResponseDTO login(UserLoginRequestDTO user);
-    public UserResponseDTO logout(Long userId);
+    public UserResponseDTO logout(Long userId, String accessToken);
     public UserProfileDTO findUsersById(Long id);
     public UserProfileDTO getOwnProfile(Long userId);
     public UserResponseDTO  updateUser(UserUpdateRequestDTO  user, Long id, Long userId);
