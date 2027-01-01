@@ -1,5 +1,6 @@
 package com.trash.ecommerce.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,7 +22,6 @@ import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -42,19 +42,41 @@ public class R2StorageServiceImpl implements StorageService {
     private static final long MAX_VIDEO_SIZE_BYTES = 25L * 1024 * 1024; // 25MB per video
     private static final Set<String> ALLOWED_IMAGE_MIME_TYPES = Set.of("image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif");
     private static final Set<String> ALLOWED_VIDEO_MIME_TYPES = Set.of("video/mp4", "video/webm", "video/quicktime", "video/x-m4v");
+    private static final Set<String> ALLOWED_VIDEO_EXTENSIONS = Set.of(".mp4", ".webm", ".mov", ".m4v");
 
     private final S3Client s3Client;
     private final String bucket;
     private final String endpoint;
+    private final Path reviewMediaDir;
+    private final Path reviewsDir;
+    private final Path videoTempDir;
+    private final String ffmpegPath;
 
+    @Autowired
     public R2StorageServiceImpl(
             S3Client s3Client,
             @Value("${S3_BUCKET:}") String bucket,
-            @Value("${CLOUDFLARE_R2_ENDPOINT:}") String endpoint
+            @Value("${CLOUDFLARE_R2_ENDPOINT:}") String endpoint,
+            @Value("${app.media.ffmpeg-path:/usr/bin/ffmpeg}") String ffmpegPath
+    ) {
+        this(s3Client, bucket, endpoint, ffmpegPath, Paths.get("uploads").toAbsolutePath().normalize());
+    }
+
+    R2StorageServiceImpl(
+            S3Client s3Client,
+            String bucket,
+            String endpoint,
+            String ffmpegPath,
+            Path uploadsRoot
     ) {
         this.s3Client = s3Client;
         this.bucket = bucket;
         this.endpoint = endpoint;
+        Path normalizedRoot = uploadsRoot.toAbsolutePath().normalize();
+        this.reviewMediaDir = normalizedRoot.resolve("review-media").normalize();
+        this.reviewsDir = normalizedRoot.resolve("reviews").normalize();
+        this.videoTempDir = normalizedRoot.resolve("tmp").normalize();
+        this.ffmpegPath = (ffmpegPath == null || ffmpegPath.isBlank()) ? "/usr/bin/ffmpeg" : ffmpegPath.trim();
     }
 
     @Override
@@ -178,26 +200,62 @@ public class R2StorageServiceImpl implements StorageService {
         }
 
         if (mediaUrl.startsWith("local:")) {
-            String objKey = mediaUrl.substring("local:".length());
-            String fileName = objKey.contains("/") ? objKey.substring(objKey.lastIndexOf('/') + 1) : objKey;
+            String rawKey = mediaUrl.substring("local:".length()).trim();
+            if (rawKey.isBlank()
+                    || rawKey.contains("..")
+                    || rawKey.contains("\\")
+                    || rawKey.contains("\0")
+                    || rawKey.startsWith("/")) {
+                throw new IllegalArgumentException("Đường dẫn media không hợp lệ");
+            }
 
             List<Path> candidates = new ArrayList<>();
-            candidates.add(Paths.get("uploads/" + objKey));
-            candidates.add(Paths.get("uploads/reviews/" + fileName));
-            candidates.add(Paths.get("uploads/review-media/" + fileName));
+            if (rawKey.startsWith("review-media/")) {
+                String subPath = rawKey.substring("review-media/".length());
+                Path candidate = reviewMediaDir.resolve(subPath).normalize();
+                if (!candidate.startsWith(reviewMediaDir) || candidate.equals(reviewMediaDir)) {
+                    throw new IllegalArgumentException("Đường dẫn media không hợp lệ");
+                }
+                candidates.add(candidate);
+            } else if (rawKey.startsWith("reviews/")) {
+                String subPath = rawKey.substring("reviews/".length());
+                Path candidate = reviewsDir.resolve(subPath).normalize();
+                if (!candidate.startsWith(reviewsDir) || candidate.equals(reviewsDir)) {
+                    throw new IllegalArgumentException("Đường dẫn media không hợp lệ");
+                }
+                candidates.add(candidate);
+            } else if (rawKey.contains("/")) {
+                throw new IllegalArgumentException("Đường dẫn media không được phép");
+            }
 
-            for (Path path : candidates) {
-                if (Files.exists(path)) {
-                    try {
-                        byte[] content = Files.readAllBytes(path);
-                        String contentType = guessContentType(path.getFileName().toString());
-                        return maybeTranscodeVideo(content, contentType, fileName);
-                    } catch (IOException ignored) {
-                    }
+            String fileName = rawKey.contains("/") ? rawKey.substring(rawKey.lastIndexOf('/') + 1) : rawKey;
+            if (!fileName.isBlank() && !fileName.contains("..") && !fileName.contains("/") && !fileName.contains("\\")) {
+                Path reviewsCandidate = reviewsDir.resolve(fileName).normalize();
+                if (reviewsCandidate.startsWith(reviewsDir) && !reviewsCandidate.equals(reviewsDir) && !candidates.contains(reviewsCandidate)) {
+                    candidates.add(reviewsCandidate);
+                }
+                Path reviewMediaCandidate = reviewMediaDir.resolve(fileName).normalize();
+                if (reviewMediaCandidate.startsWith(reviewMediaDir) && !reviewMediaCandidate.equals(reviewMediaDir) && !candidates.contains(reviewMediaCandidate)) {
+                    candidates.add(reviewMediaCandidate);
                 }
             }
 
-            throw new RuntimeException("Không thể đọc file local: " + objKey);
+            // Avoid Files.exists() oracle (S6549): read directly from validated allowlisted paths
+            for (Path path : candidates) {
+                Path normalized = path.toAbsolutePath().normalize();
+                if (!normalized.startsWith(reviewMediaDir) && !normalized.startsWith(reviewsDir)) {
+                    continue;
+                }
+                try {
+                    byte[] content = Files.readAllBytes(normalized);
+                    String contentType = guessContentType(normalized.getFileName().toString());
+                    return maybeTranscodeVideo(content, contentType, fileName);
+                } catch (IOException ignored) {
+                    // Try next allowed candidate path
+                }
+            }
+
+            throw new RuntimeException("Không thể đọc file local");
         }
 
         String objectKey = extractObjectKey(mediaUrl);
@@ -231,12 +289,15 @@ public class R2StorageServiceImpl implements StorageService {
         Path inputFile = null;
         Path outputFile = null;
         try {
-            inputFile = Files.createTempFile("story-video-input-", getExtension(fileName).isBlank() ? ".mp4" : getExtension(fileName));
-            outputFile = Files.createTempFile("story-video-output-", ".mp4");
+            Path tempDir = Files.createDirectories(videoTempDir);
+            String ext = getExtension(fileName);
+            String safeExt = ALLOWED_VIDEO_EXTENSIONS.contains(ext) ? ext : ".mp4";
+            inputFile = Files.createTempFile(tempDir, "story-video-input-", safeExt);
+            outputFile = Files.createTempFile(tempDir, "story-video-output-", ".mp4");
             Files.write(inputFile, content);
 
             Process process = new ProcessBuilder(
-                    "ffmpeg",
+                    ffmpegPath,
                     "-y",
                     "-i", inputFile.toAbsolutePath().toString(),
                     "-map", "0:v:0",
@@ -265,6 +326,9 @@ public class R2StorageServiceImpl implements StorageService {
 
             byte[] converted = Files.readAllBytes(outputFile);
             return new DocumentFile(converted, "video/mp4", ensureMp4FileName(fileName));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new DocumentFile(content, contentType != null && !contentType.isBlank() ? contentType : guessContentType(fileName), fileName);
         } catch (Exception e) {
             return new DocumentFile(content, contentType != null && !contentType.isBlank() ? contentType : guessContentType(fileName), fileName);
         } finally {
