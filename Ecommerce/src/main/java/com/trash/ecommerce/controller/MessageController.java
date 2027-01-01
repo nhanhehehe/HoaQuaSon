@@ -59,7 +59,7 @@ public class MessageController {
             }).toList();
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -80,12 +80,13 @@ public class MessageController {
                 return conversationRepository.save(fresh);
             });
 
-            return ResponseEntity.ok(Map.of(
-                    "conversationId", conv.getId(),
-                    "otherUserName", resolveDisplayName(otherUser),
-                    "otherUserAvatar", resolveChatAvatarForParticipant(conv, otherUser)));
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("conversationId", conv.getId());
+            result.put("otherUserName", resolveDisplayName(otherUser));
+            result.put("otherUserAvatar", resolveChatAvatarForParticipant(conv, otherUser));
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -132,7 +133,7 @@ public class MessageController {
             }).toList();
             return ResponseEntity.ok(Map.of("messages", result, "totalPages", messages.getTotalPages()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -187,7 +188,7 @@ public class MessageController {
             result.put("createdAt", msg.getCreatedAt());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
     }
 
@@ -221,8 +222,17 @@ public class MessageController {
 
             return ResponseEntity.ok(Map.of("message", "Conversation deleted successfully"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+            return ResponseEntity.badRequest().body(errorBody(e));
         }
+    }
+
+    private Map<String, Object> errorBody(Exception e) {
+        String message = (e != null && e.getMessage() != null && !e.getMessage().isBlank())
+                ? e.getMessage()
+                : "Unexpected error";
+        Map<String, Object> error = new LinkedHashMap<>();
+        error.put("message", message);
+        return error;
     }
 
     private String resolveDisplayName(Users user) {
