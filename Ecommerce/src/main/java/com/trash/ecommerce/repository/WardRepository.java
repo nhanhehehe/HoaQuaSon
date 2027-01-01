@@ -14,4 +14,5 @@ public interface WardRepository extends JpaRepository<Ward, String> {
     Optional<Ward> findFirstByDistrictCodeAndNameIgnoreCase(String districtCode, String name);
     Optional<Ward> findFirstByDistrictCodeAndNameContainingIgnoreCase(String districtCode, String name);
     Optional<Ward> findByGhnWardCode(String ghnWardCode);
+    Optional<Ward> findByGhnWardCodeIgnoreCase(String ghnWardCode);
 }

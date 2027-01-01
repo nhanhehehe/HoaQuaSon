@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -255,13 +256,13 @@ public class UserServiceImpl implements UserService {
             address.setProvince(prov);
             address.setDistrict(dist);
             address.setWard(w);
-            address.setProvinceName(provinceName);
-            address.setDistrictName(districtName);
-            address.setWardName(wardName);
+            address.setProvinceName(prov.getName());
+            address.setDistrictName(dist.getName());
+            address.setWardName(w.getName());
             address.setStreetDetail(trimOrNull(user.getStreetDetail()));
             address.setGhnProvinceId(user.getGhnProvinceId());
             address.setGhnDistrictId(user.getGhnDistrictId());
-            address.setGhnWardCode(ghnWardCode);
+            address.setGhnWardCode(w.getGhnWardCode() != null ? w.getGhnWardCode() : ghnWardCode);
             targetUser.setAddress(address);
         }
 
@@ -271,26 +272,53 @@ public class UserServiceImpl implements UserService {
     }
 
     private Province resolveProvince(Integer ghnProvinceId, String provinceName) {
-        return provinceRepository.findByGhnProvinceId(ghnProvinceId)
-                .or(() -> provinceRepository.findFirstByNameIgnoreCase(provinceName))
+        Optional<Province> byGhn = provinceRepository.findByGhnProvinceId(ghnProvinceId);
+        if (byGhn.isPresent()) {
+            return byGhn.get();
+        }
+        Province byName = provinceRepository.findFirstByNameIgnoreCase(provinceName)
                 .or(() -> provinceRepository.findFirstByNameContainingIgnoreCase(provinceName))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Tỉnh/Thành hợp lệ"));
+        if (byName.getGhnProvinceId() != null && !byName.getGhnProvinceId().equals(ghnProvinceId)) {
+            throw new IllegalArgumentException("Mã tỉnh/thành GHN không khớp với Tỉnh/Thành đã chọn");
+        }
+        return byName;
     }
 
     private District resolveDistrict(Province province, Integer ghnDistrictId, String districtName) {
-        return districtRepository.findByGhnDistrictId(ghnDistrictId)
-                .filter(d -> d.getProvince() != null && province.getCode().equals(d.getProvince().getCode()))
-                .or(() -> districtRepository.findFirstByProvinceCodeAndNameIgnoreCase(province.getCode(), districtName))
+        Optional<District> byGhn = districtRepository.findByGhnDistrictId(ghnDistrictId);
+        if (byGhn.isPresent()) {
+            District district = byGhn.get();
+            if (district.getProvince() == null || !province.getCode().equals(district.getProvince().getCode())) {
+                throw new IllegalArgumentException("Mã quận/huyện GHN không thuộc Tỉnh/Thành đã chọn");
+            }
+            return district;
+        }
+        District byName = districtRepository.findFirstByProvinceCodeAndNameIgnoreCase(province.getCode(), districtName)
                 .or(() -> districtRepository.findFirstByProvinceCodeAndNameContainingIgnoreCase(province.getCode(), districtName))
                 .orElseThrow(() -> new IllegalArgumentException("Quận/Huyện không thuộc Tỉnh/Thành đã chọn hoặc không tồn tại"));
+        if (byName.getGhnDistrictId() != null && !byName.getGhnDistrictId().equals(ghnDistrictId)) {
+            throw new IllegalArgumentException("Mã quận/huyện GHN không khớp với Quận/Huyện đã chọn");
+        }
+        return byName;
     }
 
     private Ward resolveWard(District district, String ghnWardCode, String wardName) {
-        return wardRepository.findByGhnWardCode(ghnWardCode)
-                .filter(w -> w.getDistrict() != null && district.getCode().equals(w.getDistrict().getCode()))
-                .or(() -> wardRepository.findFirstByDistrictCodeAndNameIgnoreCase(district.getCode(), wardName))
+        Optional<Ward> byGhn = wardRepository.findByGhnWardCodeIgnoreCase(ghnWardCode);
+        if (byGhn.isPresent()) {
+            Ward ward = byGhn.get();
+            if (ward.getDistrict() == null || !district.getCode().equals(ward.getDistrict().getCode())) {
+                throw new IllegalArgumentException("Mã phường/xã GHN không thuộc Quận/Huyện đã chọn");
+            }
+            return ward;
+        }
+        Ward byName = wardRepository.findFirstByDistrictCodeAndNameIgnoreCase(district.getCode(), wardName)
                 .or(() -> wardRepository.findFirstByDistrictCodeAndNameContainingIgnoreCase(district.getCode(), wardName))
                 .orElseThrow(() -> new IllegalArgumentException("Phường/Xã không thuộc Quận/Huyện đã chọn hoặc không tồn tại"));
+        if (byName.getGhnWardCode() != null && !byName.getGhnWardCode().equalsIgnoreCase(ghnWardCode)) {
+            throw new IllegalArgumentException("Mã phường/xã GHN không khớp với Phường/Xã đã chọn");
+        }
+        return byName;
     }
 
     private boolean isBlank(String value) {

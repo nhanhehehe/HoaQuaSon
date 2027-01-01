@@ -1112,8 +1112,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200 OK (ghi nhận để kiểm tra FK địa giới trong DB · RISK-01)\", () => {",
-              "    pm.response.to.have.status(200);",
+              "pm.test(\"HTTP 400 Bad Request khi phường/xã không thuộc quận/huyện (RISK-01 · BUG-006)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi địa giới\", () => {",
+              "    const resData = pm.response.json();",
+              "    pm.expect(resData.message).to.be.a(\"string\").and.not.empty;",
               "});"
             ]
           }
