@@ -1,10 +1,12 @@
 package com.trash.ecommerce.service;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -32,8 +34,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.trash.ecommerce.entity.Cart;
+import com.trash.ecommerce.entity.District;
 import com.trash.ecommerce.entity.Product;
+import com.trash.ecommerce.entity.Province;
 import com.trash.ecommerce.entity.Users;
+import com.trash.ecommerce.entity.Ward;
 import com.trash.ecommerce.repository.CartRepository;
 import com.trash.ecommerce.repository.ProductRepository;
 import com.trash.ecommerce.repository.UserRepository;
@@ -43,6 +48,8 @@ import com.trash.ecommerce.repository.WardRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Autowired
     private UserRepository userRepository;
@@ -159,9 +166,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDTO logout(Long userId) {
+    public UserResponseDTO logout(Long userId, String accessToken) {
         String key = "refresh:" + String.valueOf(userId);
         redisTemplate.delete(key);
+        jwtService.blacklistToken(accessToken);
         return new UserResponseDTO("Success");
     }
 
@@ -240,29 +248,81 @@ public class UserServiceImpl implements UserService {
                 address = new Address();
             }
             
-            com.trash.ecommerce.entity.Province prov = provinceRepository.findByGhnProvinceId(user.getGhnProvinceId())
-                .orElseGet(() -> provinceRepository.findFirstByNameContainingIgnoreCase(user.getProvince().trim()).orElse(null));
-            com.trash.ecommerce.entity.District dist = districtRepository.findByGhnDistrictId(user.getGhnDistrictId())
-                .orElseGet(() -> districtRepository.findFirstByNameContainingIgnoreCase(user.getDistrict().trim()).orElse(null));
-            com.trash.ecommerce.entity.Ward w = wardRepository.findByGhnWardCode(user.getGhnWardCode().trim())
-                .orElseGet(() -> wardRepository.findFirstByNameContainingIgnoreCase(user.getWard().trim()).orElse(null));
+            String provinceName = user.getProvince().trim();
+            String districtName = user.getDistrict().trim();
+            String wardName = user.getWard().trim();
+            String ghnWardCode = user.getGhnWardCode().trim();
+
+            Province prov = resolveProvince(user.getGhnProvinceId(), provinceName);
+            District dist = resolveDistrict(prov, user.getGhnDistrictId(), districtName);
+            Ward w = resolveWard(dist, ghnWardCode, wardName);
 
             address.setProvince(prov);
             address.setDistrict(dist);
             address.setWard(w);
-            address.setProvinceName(user.getProvince().trim());
-            address.setDistrictName(user.getDistrict().trim());
-            address.setWardName(user.getWard().trim());
+            address.setProvinceName(prov.getName());
+            address.setDistrictName(dist.getName());
+            address.setWardName(w.getName());
             address.setStreetDetail(trimOrNull(user.getStreetDetail()));
             address.setGhnProvinceId(user.getGhnProvinceId());
             address.setGhnDistrictId(user.getGhnDistrictId());
-            address.setGhnWardCode(user.getGhnWardCode().trim());
+            address.setGhnWardCode(w.getGhnWardCode() != null ? w.getGhnWardCode() : ghnWardCode);
             targetUser.setAddress(address);
         }
 
 
         userRepository.save(targetUser);
         return new UserResponseDTO("Update thành công");
+    }
+
+    private Province resolveProvince(Integer ghnProvinceId, String provinceName) {
+        Optional<Province> byGhn = provinceRepository.findByGhnProvinceId(ghnProvinceId);
+        if (byGhn.isPresent()) {
+            return byGhn.get();
+        }
+        Province byName = provinceRepository.findFirstByNameIgnoreCase(provinceName)
+                .or(() -> provinceRepository.findFirstByNameContainingIgnoreCase(provinceName))
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Tỉnh/Thành hợp lệ"));
+        if (byName.getGhnProvinceId() != null && !byName.getGhnProvinceId().equals(ghnProvinceId)) {
+            throw new IllegalArgumentException("Mã tỉnh/thành GHN không khớp với Tỉnh/Thành đã chọn");
+        }
+        return byName;
+    }
+
+    private District resolveDistrict(Province province, Integer ghnDistrictId, String districtName) {
+        Optional<District> byGhn = districtRepository.findByGhnDistrictId(ghnDistrictId);
+        if (byGhn.isPresent()) {
+            District district = byGhn.get();
+            if (district.getProvince() == null || !province.getCode().equals(district.getProvince().getCode())) {
+                throw new IllegalArgumentException("Mã quận/huyện GHN không thuộc Tỉnh/Thành đã chọn");
+            }
+            return district;
+        }
+        District byName = districtRepository.findFirstByProvinceCodeAndNameIgnoreCase(province.getCode(), districtName)
+                .or(() -> districtRepository.findFirstByProvinceCodeAndNameContainingIgnoreCase(province.getCode(), districtName))
+                .orElseThrow(() -> new IllegalArgumentException("Quận/Huyện không thuộc Tỉnh/Thành đã chọn hoặc không tồn tại"));
+        if (byName.getGhnDistrictId() != null && !byName.getGhnDistrictId().equals(ghnDistrictId)) {
+            throw new IllegalArgumentException("Mã quận/huyện GHN không khớp với Quận/Huyện đã chọn");
+        }
+        return byName;
+    }
+
+    private Ward resolveWard(District district, String ghnWardCode, String wardName) {
+        Optional<Ward> byGhn = wardRepository.findByGhnWardCodeIgnoreCase(ghnWardCode);
+        if (byGhn.isPresent()) {
+            Ward ward = byGhn.get();
+            if (ward.getDistrict() == null || !district.getCode().equals(ward.getDistrict().getCode())) {
+                throw new IllegalArgumentException("Mã phường/xã GHN không thuộc Quận/Huyện đã chọn");
+            }
+            return ward;
+        }
+        Ward byName = wardRepository.findFirstByDistrictCodeAndNameIgnoreCase(district.getCode(), wardName)
+                .or(() -> wardRepository.findFirstByDistrictCodeAndNameContainingIgnoreCase(district.getCode(), wardName))
+                .orElseThrow(() -> new IllegalArgumentException("Phường/Xã không thuộc Quận/Huyện đã chọn hoặc không tồn tại"));
+        if (byName.getGhnWardCode() != null && !byName.getGhnWardCode().equalsIgnoreCase(ghnWardCode)) {
+            throw new IllegalArgumentException("Mã phường/xã GHN không khớp với Phường/Xã đã chọn");
+        }
+        return byName;
     }
 
     private boolean isBlank(String value) {
@@ -318,7 +378,7 @@ public class UserServiceImpl implements UserService {
         if (email == null || email.isEmpty()) {
             throw new IllegalArgumentException("Email is required");
         }
-        int number = (int)(Math.random() * 900000) + 100000;
+        int number = 100000 + SECURE_RANDOM.nextInt(900000);
         redisTemplate.opsForValue().set("otp:" + email, String.valueOf(number), 5, TimeUnit.MINUTES);
         emailService.sendEmail(email, "Reset Password", "Your otp code is : " + number);
         return new UserResponseDTO("OTP has been send");

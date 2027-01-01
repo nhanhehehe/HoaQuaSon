@@ -95,4 +95,30 @@ router.post("/multiple", upload.array("images", 10), async (req, res) => {
   }
 });
 
+// Error handler for Multer upload limits (return clean JSON, never HTML stack trace)
+router.use((err, _req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({
+        success: false,
+        error: "File quá lớn (tối đa 20MB)",
+        code: err.code,
+      });
+    }
+    if (err.code === "LIMIT_FILE_COUNT" || err.code === "LIMIT_UNEXPECTED_FILE") {
+      return res.status(400).json({
+        success: false,
+        error: "Vượt quá số lượng tệp cho phép (tối đa 10 tệp)",
+        code: err.code,
+      });
+    }
+    return res.status(400).json({
+      success: false,
+      error: err.message || "Lỗi tải tệp lên",
+      code: err.code,
+    });
+  }
+  return next(err);
+});
+
 module.exports = router;

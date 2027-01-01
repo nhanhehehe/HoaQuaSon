@@ -200,6 +200,16 @@ app.use("/api/sse", sseRouter); // auth handled inside route (supports ?token= f
 // ─── 404 ───
 app.use((_req, res) => res.status(404).json({ success: false, error: "Route not found" }));
 
+// ─── Global Error Handler (prevent HTML stack trace leaks) ───
+app.use((err, _req, res, _next) => {
+  console.error("[Gateway] Unhandled error:", err.message);
+  const status = err.status >= 400 && err.status < 600 ? err.status : 500;
+  return res.status(status).json({
+    success: false,
+    error: status < 500 ? err.message : "Internal server error",
+  });
+});
+
 // ─── Socket.io ───
 initSocket(server);
 

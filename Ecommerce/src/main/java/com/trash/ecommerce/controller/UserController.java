@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 import com.trash.ecommerce.dto.*;
 import com.trash.ecommerce.exception.ProductCreatingException;
+import com.trash.ecommerce.exception.ProductFingdingException;
 import com.trash.ecommerce.exception.UserAuthorizationException;
 import com.trash.ecommerce.service.SellerApplicationService;
 import com.trash.ecommerce.service.JwtService;
@@ -120,13 +121,11 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> logout(
             @RequestHeader("Authorization") String token
     ) {
-        System.out.println("LOGOUT");
         Long userId = jwtService.extractId(token);
         try {
-            com.trash.ecommerce.dto.UserResponseDTO userResponseDTO = userService.logout(userId);
+            UserResponseDTO userResponseDTO = userService.logout(userId, token);
             return ResponseEntity.ok(userResponseDTO);
         } catch (Exception e) {
-
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -266,23 +265,32 @@ public class UserController {
 
     // ========== SELLER: PRODUCT MANAGEMENT ==========
     @PostMapping("/products")
-    public ResponseEntity<ProductResponseDTO> createProduct(
+    public ResponseEntity<?> createProduct(
             @RequestHeader("Authorization") String token,
             @RequestPart("products") ProductRequestDTO productRequestDTO,
             @RequestPart("file") MultipartFile file,
             @RequestParam(required = false) Boolean publishToFacebook,
             @RequestParam(required = false) String facebookPageId
     ) {
+        Long sellerId;
         try {
             ensureSellerAccess(token);
-            Long sellerId = jwtService.extractId(token);
-            
+            sellerId = jwtService.extractId(token);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Token không hợp lệ"));
+        }
+
+        try {
             // Set Facebook publish parameters if provided
             if (publishToFacebook != null) {
                 productRequestDTO.setPublishToFacebook(publishToFacebook);
                 productRequestDTO.setFacebookPageId(facebookPageId);
             }
-            
+
             ProductResponseDTO productResponseDTO = productService.createProduct(productRequestDTO, file, sellerId);
             return ResponseEntity.ok(productResponseDTO);
         } catch (Exception e) {
@@ -361,7 +369,7 @@ public class UserController {
     }
 
     @PutMapping("/products/{id}")
-    public ResponseEntity<ProductResponseDTO> updateProduct(
+    public ResponseEntity<?> updateProduct(
             @RequestHeader("Authorization") String token,
             @RequestPart("products") ProductRequestDTO productRequestDTO,
             @PathVariable Long id,
@@ -369,8 +377,21 @@ public class UserController {
     ) {
         try {
             ensureSellerAccess(token);
-            ProductResponseDTO productResponseDTO = productService.updateProduct(productRequestDTO, id, file);
+            Long currentUserId = jwtService.extractId(token);
+            boolean isAdmin = isAdminAccess(token);
+            ProductResponseDTO productResponseDTO = productService.updateProduct(
+                    productRequestDTO, id, file, currentUserId, isAdmin
+            );
             return ResponseEntity.ok(productResponseDTO);
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (ProductFingdingException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", e.getMessage()));
         } catch (Exception e) {
             logger.error("Update product error", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -462,6 +483,14 @@ public class UserController {
         if (!allowed) {
             throw new RuntimeException("Bạn cần được duyệt người bán trước khi đăng sản phẩm");
         }
+    }
+
+    private boolean isAdminAccess(String token) {
+        Object rolesObj = jwtService.extractClaim(token, claims -> claims.get("roles"));
+        if (!(rolesObj instanceof List<?> roles)) {
+            return false;
+        }
+        return roles.stream().anyMatch(role -> "ADMIN".equalsIgnoreCase(String.valueOf(role)));
     }
 
     private String resolveMediaUrlForClient(String rawUrl) {

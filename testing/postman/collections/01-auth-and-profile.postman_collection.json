@@ -241,11 +241,11 @@
             "type": "text/javascript",
             "exec": [
               "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
-              "let data = {};",
+              "let resData = {};",
               "if (pm.response.code === 200) {",
-              "    data = pm.response.json();",
-              "    if (data.token && data.token.access) setVar(\"testToken\", data.token.access);",
-              "    if (data.token && data.token.refresh) setVar(\"refreshToken\", data.token.refresh);",
+              "    resData = pm.response.json();",
+              "    if (resData.token && resData.token.access) setVar(\"testToken\", resData.token.access);",
+              "    if (resData.token && resData.token.refresh) setVar(\"refreshToken\", resData.token.refresh);",
               "}",
               "",
               "pm.test(\"HTTP 200 OK\", () => {",
@@ -253,8 +253,8 @@
               "});",
               "",
               "pm.test(\"Lưu testToken & refreshToken của tài khoản phụ\", () => {",
-              "    pm.expect(data.token && data.token.access).to.be.a(\"string\").and.not.empty;",
-              "    pm.expect(data.token && data.token.refresh).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(resData.token && resData.token.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(resData.token && resData.token.refresh).to.be.a(\"string\").and.not.empty;",
               "});"
             ]
           }
@@ -353,10 +353,10 @@
             "type": "text/javascript",
             "exec": [
               "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
-              "let data = {};",
+              "let resData = {};",
               "if (pm.response.code === 200) {",
-              "    data = pm.response.json();",
-              "    if (data.id !== undefined && data.id !== null) setVar(\"userId\", String(data.id));",
+              "    resData = pm.response.json();",
+              "    if (resData.id !== undefined && resData.id !== null) setVar(\"userId\", String(resData.id));",
               "}",
               "",
               "pm.test(\"HTTP 200 OK\", () => {",
@@ -364,8 +364,8 @@
               "});",
               "",
               "pm.test(\"Đúng email tài khoản phụ và có role USER (BR-03)\", () => {",
-              "    pm.expect(data.email).to.eql(pm.variables.get(\"testEmail\"));",
-              "    pm.expect(data.roles).to.be.an(\"array\").and.include(\"USER\");",
+              "    pm.expect(resData.email).to.eql(pm.variables.get(\"testEmail\"));",
+              "    pm.expect(resData.roles).to.be.an(\"array\").and.include(\"USER\");",
               "});"
             ]
           }
@@ -434,11 +434,11 @@
             "type": "text/javascript",
             "exec": [
               "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
-              "let data = {};",
+              "let resData = {};",
               "if (pm.response.code === 200) {",
-              "    data = pm.response.json();",
-              "    if (data.access) setVar(\"testToken\", data.access);",
-              "    if (data.refresh) setVar(\"refreshToken\", data.refresh);",
+              "    resData = pm.response.json();",
+              "    if (resData.access) setVar(\"testToken\", resData.access);",
+              "    if (resData.refresh) setVar(\"refreshToken\", resData.refresh);",
               "}",
               "",
               "pm.test(\"HTTP 200 OK\", () => {",
@@ -446,8 +446,8 @@
               "});",
               "",
               "pm.test(\"Cấp cặp access & refresh token mới (FR-AUTH-02)\", () => {",
-              "    pm.expect(data.access).to.be.a(\"string\").and.not.empty;",
-              "    pm.expect(data.refresh).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(resData.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(resData.refresh).to.be.a(\"string\").and.not.empty;",
               "});"
             ]
           }
@@ -943,10 +943,10 @@
             "type": "text/javascript",
             "exec": [
               "const setVar = (k, v) => { pm.variables.set(k, v); pm.environment.set(k, v); };",
-              "let data = {};",
+              "let resData = {};",
               "if (pm.response.code === 200) {",
-              "    data = pm.response.json();",
-              "    if (data.token && data.token.access) setVar(\"testToken\", data.token.access);",
+              "    resData = pm.response.json();",
+              "    if (resData.token && resData.token.access) setVar(\"testToken\", resData.token.access);",
               "}",
               "",
               "pm.test(\"HTTP 200 OK khi đăng nhập bằng mật khẩu mới\", () => {",
@@ -954,7 +954,7 @@
               "});",
               "",
               "pm.test(\"Nhận accessToken mới sau đổi mật khẩu\", () => {",
-              "    pm.expect(data.token && data.token.access).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(resData.token && resData.token.access).to.be.a(\"string\").and.not.empty;",
               "});"
             ]
           }
@@ -1112,8 +1112,13 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200 OK (ghi nhận để kiểm tra FK địa giới trong DB · RISK-01)\", () => {",
-              "    pm.response.to.have.status(200);",
+              "pm.test(\"HTTP 400 Bad Request khi phường/xã không thuộc quận/huyện (RISK-01 · BUG-006)\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Có thông báo lỗi địa giới\", () => {",
+              "    const resData = pm.response.json();",
+              "    pm.expect(resData.message).to.be.a(\"string\").and.not.empty;",
               "});"
             ]
           }
@@ -1167,14 +1172,14 @@
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "let data = {};",
+              "let resData = {};",
               "if (pm.response.code === 200) {",
-              "    try { data = pm.response.json(); } catch (e) { data = {}; }",
+              "    try { resData = pm.response.json(); } catch (e) { resData = {}; }",
               "}",
               "pm.test(\"Trả về avatarUrl qua proxy /api/reviews/media và đọc lại đạt HTTP 200 (ENV-05)\", (done) => {",
-              "    pm.expect(data.avatarUrl).to.be.a(\"string\").and.match(/^\\/api\\/reviews\\/media\\?url=/);",
+              "    pm.expect(resData.avatarUrl).to.be.a(\"string\").and.match(/^\\/api\\/reviews\\/media\\?url=/);",
               "    const baseUrl = pm.variables.get(\"baseUrl\") || \"http://localhost:3000\";",
-              "    pm.sendRequest({ url: baseUrl + data.avatarUrl, method: \"GET\" }, (err, res) => {",
+              "    pm.sendRequest({ url: baseUrl + resData.avatarUrl, method: \"GET\" }, (err, res) => {",
               "        pm.expect(err).to.be.null;",
               "        pm.expect(res.code).to.eql(200);",
               "        const ct = res.headers.get(\"Content-Type\") || \"\";",

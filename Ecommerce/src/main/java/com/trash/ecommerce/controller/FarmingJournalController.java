@@ -5,6 +5,7 @@ import com.trash.ecommerce.dto.FarmingLogResponse;
 import com.trash.ecommerce.service.FarmingJournalService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -30,12 +31,18 @@ import java.util.Map;
 import java.util.Arrays;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/farming-journal")
 @RequiredArgsConstructor
 public class FarmingJournalController {
 
     private static final Path UPLOAD_DIR = Paths.get("uploads", "farming").toAbsolutePath().normalize();
+    private static final String KEY_SUCCESS = "success";
+    private static final String KEY_ERROR = "error";
+    private static final List<String> ALLOWED_EXTENSIONS = List.of(
+            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm", ".mov"
+    );
 
     private final FarmingJournalService farmingJournalService;
     private final ObjectMapper objectMapper;
@@ -70,17 +77,31 @@ public class FarmingJournalController {
 
         String imageUrl = null;
         if (image != null && !image.isEmpty()) {
-            String orig = String.valueOf(image.getOriginalFilename());
-            String ext = !orig.contains("..") && !orig.contains("/") && !orig.contains("\\") && orig.indexOf('\0') < 0 && orig.lastIndexOf('.') >= 0 ? List.of(".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm", ".mov").stream().filter(orig.substring(orig.lastIndexOf('.')).toLowerCase(Locale.ROOT)::equals).findFirst().orElse(null) : null;
-            if (ext == null) return ResponseEntity.badRequest().body(Map.of("success", false, "error", "Invalid file"));
-            String filename = UUID.randomUUID() + ext;
-            imageUrl = "/uploads/farming/" + filename;
-            try (InputStream in = image.getInputStream()) {
+            String safeExtension = resolveSafeExtension(image.getOriginalFilename());
+            if (safeExtension == null) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        KEY_SUCCESS, false,
+                        KEY_ERROR, "Invalid file name or unsupported file type"
+                ));
+            }
+            String filename = UUID.randomUUID() + safeExtension;
+            try (InputStream inputStream = image.getInputStream()) {
                 Files.createDirectories(UPLOAD_DIR);
-                Files.copy(in, UPLOAD_DIR.resolve(filename).normalize(), StandardCopyOption.REPLACE_EXISTING);
-            } catch (Exception e) {
-                // Log but don't fail the entire request
-                imageUrl = null;
+                Path target = UPLOAD_DIR.resolve(filename).normalize();
+                if (!target.startsWith(UPLOAD_DIR)) {
+                    return ResponseEntity.badRequest().body(Map.of(
+                            KEY_SUCCESS, false,
+                            KEY_ERROR, "Invalid file path"
+                    ));
+                }
+                Files.copy(inputStream, target, StandardCopyOption.REPLACE_EXISTING);
+                imageUrl = "/uploads/farming/" + filename;
+            } catch (IOException e) {
+                log.error("Failed to save farming journal image", e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                        KEY_SUCCESS, false,
+                        KEY_ERROR, "Failed to save image"
+                ));
             }
         }
 
@@ -101,8 +122,9 @@ public class FarmingJournalController {
         try {
             MediaFile mediaFile = resolveMediaFile(mediaUrl);
             return buildMediaResponse(mediaFile, rangeHeader);
-        } catch (SecurityException e) { return ResponseEntity.badRequest().build(); }
-        catch (Exception e) {
+        } catch (SecurityException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -114,8 +136,9 @@ public class FarmingJournalController {
         try {
             MediaFile mediaFile = resolveMediaFile(filename);
             return buildMediaResponse(mediaFile, rangeHeader);
-        } catch (SecurityException e) { return ResponseEntity.badRequest().build(); }
-        catch (Exception e) {
+        } catch (SecurityException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
     }
@@ -216,6 +239,22 @@ public class FarmingJournalController {
         }
     }
 
+    private String resolveSafeExtension(String originalFilename) {
+        if (originalFilename == null || originalFilename.isBlank()) {
+            return null;
+        }
+        String trimmed = originalFilename.trim();
+        if (trimmed.contains("..") || trimmed.contains("/") || trimmed.contains("\\") || trimmed.indexOf('\0') >= 0) {
+            return null;
+        }
+        int dotIndex = trimmed.lastIndexOf('.');
+        if (dotIndex < 0 || dotIndex >= trimmed.length() - 1) {
+            return null;
+        }
+        String ext = trimmed.substring(dotIndex).toLowerCase(Locale.ROOT);
+        return ALLOWED_EXTENSIONS.stream().filter(ext::equals).findFirst().orElse(null);
+    }
+
     private MediaFile resolveMediaFile(String rawMediaUrl) {
         if (rawMediaUrl == null || rawMediaUrl.isBlank()) {
             throw new IllegalArgumentException("Thiếu URL media");
@@ -233,8 +272,18 @@ public class FarmingJournalController {
             filename = mediaUrl.substring("uploads/farming/".length());
         }
 
+        if (filename.isBlank()
+                || filename.contains("..")
+                || filename.contains("/")
+                || filename.contains("\\")
+                || !filename.matches("^[\\w.-]{1,255}$")) {
+            throw new SecurityException("Tên tệp media không hợp lệ");
+        }
+
         Path path = UPLOAD_DIR.resolve(filename).normalize();
-        if (filename.contains("..") || filename.contains("/") || filename.contains("\\") || !filename.matches("^[\\w.-]{1,255}$") || !path.startsWith(UPLOAD_DIR)) throw new SecurityException("Invalid media path");
+        if (!path.startsWith(UPLOAD_DIR)) {
+            throw new SecurityException("Đường dẫn media không hợp lệ");
+        }
 
         String contentType;
         try {

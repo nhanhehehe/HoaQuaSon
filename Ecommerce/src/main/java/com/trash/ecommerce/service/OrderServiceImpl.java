@@ -513,7 +513,7 @@ public class OrderServiceImpl implements OrderService {
                 : List.of(order);
 
         if (isSeller) {
-            // Seller transitions: PLACED/PAID→PREPARING, PREPARING→SHIPPED, SHIPPED→FINISHED, PLACED/PREPARING→CANCELLED
+            // Seller transitions: PLACED/PAID→PREPARING, PLACED/PAID/PREPARING→SHIPPED, PLACED/PREPARING→CANCELLED (FINISHED is buyer-only)
             if (!isValidSellerTransition(current, newStatus)) {
                 throw new OrderValidException("Invalid status transition from " + current + " to " + newStatus);
             }
@@ -555,7 +555,7 @@ public class OrderServiceImpl implements OrderService {
                 && (newStatus == OrderStatus.FINISHED || newStatus == OrderStatus.CANCELLED)) {
             for (Order child : childOrders) {
                 child.setStatus(newStatus);
-                if (newStatus == OrderStatus.FINISHED) {
+                if (newStatus == OrderStatus.FINISHED && child.getBuyerConfirmedAt() == null) {
                     child.setBuyerConfirmedAt(now);
                 }
                 orderRepository.save(child);
@@ -563,10 +563,9 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(newStatus);
-        if (newStatus == OrderStatus.FINISHED) {
-            if (current == OrderStatus.SHIPPED || (order.getMasterOrder() != null && order.getMasterOrder())) {
-                order.setBuyerConfirmedAt(now);
-            }
+        if (newStatus == OrderStatus.FINISHED && order.getBuyerConfirmedAt() == null
+                && (current == OrderStatus.SHIPPED || (order.getMasterOrder() != null && order.getMasterOrder()))) {
+            order.setBuyerConfirmedAt(now);
         }
         orderRepository.save(order);
 
@@ -630,7 +629,6 @@ public class OrderServiceImpl implements OrderService {
         if (from == OrderStatus.PREPARING && to == OrderStatus.SHIPPED) return true;
         if (from == OrderStatus.PLACED && to == OrderStatus.SHIPPED) return true;
         if (from == OrderStatus.PAID && to == OrderStatus.SHIPPED) return true;
-        if (from == OrderStatus.SHIPPED && to == OrderStatus.FINISHED) return true;
         if (from == OrderStatus.PLACED && to == OrderStatus.CANCELLED) return true;
         if (from == OrderStatus.PREPARING && to == OrderStatus.CANCELLED) return true;
         return false;

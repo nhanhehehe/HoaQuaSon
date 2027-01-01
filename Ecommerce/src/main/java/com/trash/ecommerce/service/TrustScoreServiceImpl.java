@@ -25,6 +25,7 @@ public class TrustScoreServiceImpl implements TrustScoreService {
     private UserRepository userRepository;
 
     @Override
+    @Transactional
     public TrustScoreDTO getTrustScore(Long sellerId) {
         TrustScore ts = trustScoreRepository.findBySellerId(sellerId).orElse(null);
         if (ts == null) {

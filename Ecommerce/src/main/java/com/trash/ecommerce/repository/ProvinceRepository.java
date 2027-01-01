@@ -4,8 +4,11 @@ import com.trash.ecommerce.entity.Province;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface ProvinceRepository extends JpaRepository<Province, String> {
-    java.util.Optional<Province> findFirstByNameContainingIgnoreCase(String name);
-    java.util.Optional<Province> findByGhnProvinceId(Integer ghnProvinceId);
+    Optional<Province> findFirstByNameIgnoreCase(String name);
+    Optional<Province> findFirstByNameContainingIgnoreCase(String name);
+    Optional<Province> findByGhnProvinceId(Integer ghnProvinceId);
 }

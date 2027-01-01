@@ -17,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -71,7 +72,8 @@ public class StoryMediaMetadataService {
         Path tempFile = null;
         try {
             byte[] bytes = file.getBytes();
-            tempFile = Files.createTempFile("story-video-", ".mp4");
+            Path tempDir = Files.createDirectories(Paths.get("uploads", "tmp"));
+            tempFile = Files.createTempFile(tempDir, "story-video-", ".mp4");
             Files.write(tempFile, bytes);
 
             Movie movie = MovieCreator.build(tempFile.toString());

@@ -322,6 +322,10 @@ router.post("/:streamKey/order", async (req, res) => {
       streamKey,
     }, { headers: { Authorization: req.headers.authorization } });
 
+    const orderId = orderRes.data?.orderId;
+    const orderNumber = orderRes.data?.orderNumber;
+    const orderStatus = orderRes.data?.status;
+
     // ── Broadcast sự kiện đặt hàng qua Redis Pub/Sub ──
     // Farmer nhận notification, viewer thấy overlay "Có người vừa đặt hàng"
     const payload = {
@@ -330,17 +334,35 @@ router.post("/:streamKey/order", async (req, res) => {
       buyerName,
       productId,
       quantity,
-      orderId: orderRes.data?.orderId,
+      orderId,
+      orderNumber,
       timestamp: new Date().toISOString(),
     };
     redisPub.publish("live:order", JSON.stringify(payload)).catch(() => {});
 
-    res.json({ success: true, data: { message: "Đặt hàng thành công!", orderId: orderRes.data?.orderId } });
+    res.json({
+      success: true,
+      data: {
+        message: "Đặt hàng thành công!",
+        orderId,
+        orderNumber,
+        status: orderStatus,
+      },
+    });
   } catch (err) {
     console.error("[Livestream] Live Order Error:", err.message);
-    // ── Xử lý lỗi hết hàng từ Spring backend ──
+    // ── Xử lý lỗi hết hàng / lỗi nghiệp vụ từ Spring backend ──
     if (err.response?.status === 409) {
-      return res.status(409).json({ success: false, error: "Sản phẩm đã hết hàng" });
+      return res.status(409).json({
+        success: false,
+        error: err.response.data?.error || "Sản phẩm đã hết hàng",
+      });
+    }
+    if (err.response?.status === 400) {
+      return res.status(400).json({
+        success: false,
+        error: err.response.data?.error || "Yêu cầu đặt hàng không hợp lệ",
+      });
     }
     res.status(500).json({ success: false, error: "Không thể đặt hàng lúc này" });
   }

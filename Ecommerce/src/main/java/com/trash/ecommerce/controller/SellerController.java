@@ -45,8 +45,6 @@ public class SellerController {
     @Autowired
     private TrustScoreService trustScoreService;
     @Autowired
-    private AgriCoinService agriCoinService;
-    @Autowired
     private UserRepository userRepository;
     @Autowired
     private SellerApplicationRepository sellerApplicationRepository;
@@ -243,9 +241,6 @@ public class SellerController {
                 List<Order> siblings = orderRepository.findByParentOrderIdOrderByCreateAtAsc(parentOrder.getId());
                 OrderStatus aggregated = aggregateParentStatus(siblings);
                 parentOrder.setStatus(aggregated);
-                if (aggregated == OrderStatus.FINISHED) {
-                    parentOrder.setBuyerConfirmedAt(new Date());
-                }
                 orderRepository.save(parentOrder);
             }
 
@@ -258,16 +253,7 @@ public class SellerController {
             // Push real-time update via Redis → gateway WebSocket
             eventPublisher.publishOrderUpdate(buyerId, order.getId(), newStatus.name(), buyerMsg);
 
-            // If order finished → recalculate trust score + reward buyer coins
-            if (newStatus == OrderStatus.FINISHED) {
-                trustScoreService.recalculateTrustScore(userId);
-                try {
-                    agriCoinService.reward(buyerId, 5, "ORDER_REWARD",
-                        "Thưởng hoàn thành đơn hàng #" + order.getId(), order.getId());
-                } catch (Exception ignored) {}
-            }
-
-            // If order cancelled → notify
+            // If order cancelled → recalculate trust score
             if (newStatus == OrderStatus.CANCELLED) {
                 trustScoreService.recalculateTrustScore(userId);
             }
@@ -276,7 +262,7 @@ public class SellerController {
         } catch (Exception e) {
             logger.error("Error updating order status", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
+                    .body(Map.of("message", e.getMessage() != null ? e.getMessage() : "Lỗi cập nhật trạng thái đơn hàng"));
         }
     }
 
@@ -286,7 +272,6 @@ public class SellerController {
         if (from == OrderStatus.PREPARING && to == OrderStatus.SHIPPED) return true;
         if (from == OrderStatus.PLACED && to == OrderStatus.SHIPPED) return true;
         if (from == OrderStatus.PAID && to == OrderStatus.SHIPPED) return true;
-        if (from == OrderStatus.SHIPPED && to == OrderStatus.FINISHED) return true;
         if (from == OrderStatus.PLACED && to == OrderStatus.CANCELLED) return true;
         if (from == OrderStatus.PREPARING && to == OrderStatus.CANCELLED) return true;
         return false;
