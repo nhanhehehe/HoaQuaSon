@@ -32,8 +32,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.trash.ecommerce.entity.Cart;
+import com.trash.ecommerce.entity.District;
 import com.trash.ecommerce.entity.Product;
+import com.trash.ecommerce.entity.Province;
 import com.trash.ecommerce.entity.Users;
+import com.trash.ecommerce.entity.Ward;
 import com.trash.ecommerce.repository.CartRepository;
 import com.trash.ecommerce.repository.ProductRepository;
 import com.trash.ecommerce.repository.UserRepository;
@@ -240,29 +243,54 @@ public class UserServiceImpl implements UserService {
                 address = new Address();
             }
             
-            com.trash.ecommerce.entity.Province prov = provinceRepository.findByGhnProvinceId(user.getGhnProvinceId())
-                .orElseGet(() -> provinceRepository.findFirstByNameContainingIgnoreCase(user.getProvince().trim()).orElse(null));
-            com.trash.ecommerce.entity.District dist = districtRepository.findByGhnDistrictId(user.getGhnDistrictId())
-                .orElseGet(() -> districtRepository.findFirstByNameContainingIgnoreCase(user.getDistrict().trim()).orElse(null));
-            com.trash.ecommerce.entity.Ward w = wardRepository.findByGhnWardCode(user.getGhnWardCode().trim())
-                .orElseGet(() -> wardRepository.findFirstByNameContainingIgnoreCase(user.getWard().trim()).orElse(null));
+            String provinceName = user.getProvince().trim();
+            String districtName = user.getDistrict().trim();
+            String wardName = user.getWard().trim();
+            String ghnWardCode = user.getGhnWardCode().trim();
+
+            Province prov = resolveProvince(user.getGhnProvinceId(), provinceName);
+            District dist = resolveDistrict(prov, user.getGhnDistrictId(), districtName);
+            Ward w = resolveWard(dist, ghnWardCode, wardName);
 
             address.setProvince(prov);
             address.setDistrict(dist);
             address.setWard(w);
-            address.setProvinceName(user.getProvince().trim());
-            address.setDistrictName(user.getDistrict().trim());
-            address.setWardName(user.getWard().trim());
+            address.setProvinceName(provinceName);
+            address.setDistrictName(districtName);
+            address.setWardName(wardName);
             address.setStreetDetail(trimOrNull(user.getStreetDetail()));
             address.setGhnProvinceId(user.getGhnProvinceId());
             address.setGhnDistrictId(user.getGhnDistrictId());
-            address.setGhnWardCode(user.getGhnWardCode().trim());
+            address.setGhnWardCode(ghnWardCode);
             targetUser.setAddress(address);
         }
 
 
         userRepository.save(targetUser);
         return new UserResponseDTO("Update thành công");
+    }
+
+    private Province resolveProvince(Integer ghnProvinceId, String provinceName) {
+        return provinceRepository.findByGhnProvinceId(ghnProvinceId)
+                .or(() -> provinceRepository.findFirstByNameIgnoreCase(provinceName))
+                .or(() -> provinceRepository.findFirstByNameContainingIgnoreCase(provinceName))
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Tỉnh/Thành hợp lệ"));
+    }
+
+    private District resolveDistrict(Province province, Integer ghnDistrictId, String districtName) {
+        return districtRepository.findByGhnDistrictId(ghnDistrictId)
+                .filter(d -> d.getProvince() != null && province.getCode().equals(d.getProvince().getCode()))
+                .or(() -> districtRepository.findFirstByProvinceCodeAndNameIgnoreCase(province.getCode(), districtName))
+                .or(() -> districtRepository.findFirstByProvinceCodeAndNameContainingIgnoreCase(province.getCode(), districtName))
+                .orElseThrow(() -> new IllegalArgumentException("Quận/Huyện không thuộc Tỉnh/Thành đã chọn hoặc không tồn tại"));
+    }
+
+    private Ward resolveWard(District district, String ghnWardCode, String wardName) {
+        return wardRepository.findByGhnWardCode(ghnWardCode)
+                .filter(w -> w.getDistrict() != null && district.getCode().equals(w.getDistrict().getCode()))
+                .or(() -> wardRepository.findFirstByDistrictCodeAndNameIgnoreCase(district.getCode(), wardName))
+                .or(() -> wardRepository.findFirstByDistrictCodeAndNameContainingIgnoreCase(district.getCode(), wardName))
+                .orElseThrow(() -> new IllegalArgumentException("Phường/Xã không thuộc Quận/Huyện đã chọn hoặc không tồn tại"));
     }
 
     private boolean isBlank(String value) {
