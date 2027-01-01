@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -22,6 +22,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -34,7 +35,13 @@ public class OcopRegistryService {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private TransactionTemplate transactionTemplate;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(15))
+            .build();
 
     @Value("${ocop.crawler.source-url:https://ocop.gov.vn}")
     private String sourceUrl;
@@ -50,7 +57,6 @@ public class OcopRegistryService {
         }
     }
 
-    @Transactional
     public Map<String, Object> syncNow() {
         List<OcopRegistryEntry> parsed = "json".equalsIgnoreCase(sourceFormat)
                 ? parseJsonSource(sourceUrl)
@@ -67,8 +73,10 @@ public class OcopRegistryService {
             return result;
         }
 
-        ocopRepository.deleteAllInBatch();
-        ocopRepository.saveAll(parsed);
+        transactionTemplate.executeWithoutResult(status -> {
+            ocopRepository.deleteAllInBatch();
+            ocopRepository.saveAll(parsed);
+        });
 
         result.put("updated", true);
         result.put("message", "Đã đồng bộ OCOP thành công");
@@ -119,7 +127,7 @@ public class OcopRegistryService {
     private List<OcopRegistryEntry> parseJsonSource(String source) {
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(source)).GET().build();
-            HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             JsonNode root = objectMapper.readTree(response.body());
 
             JsonNode rows = root.isArray() ? root : root.path("data");
@@ -148,6 +156,9 @@ public class OcopRegistryService {
             }
 
             return entries;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Collections.emptyList();
         } catch (Exception e) {
             return Collections.emptyList();
         }
