@@ -1,5 +1,6 @@
 package com.trash.ecommerce.service;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
@@ -43,6 +44,8 @@ import com.trash.ecommerce.repository.WardRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     @Autowired
     private UserRepository userRepository;
@@ -318,7 +321,7 @@ public class UserServiceImpl implements UserService {
         if (email == null || email.isEmpty()) {
             throw new IllegalArgumentException("Email is required");
         }
-        int number = (int)(Math.random() * 900000) + 100000;
+        int number = 100000 + SECURE_RANDOM.nextInt(900000);
         redisTemplate.opsForValue().set("otp:" + email, String.valueOf(number), 5, TimeUnit.MINUTES);
         emailService.sendEmail(email, "Reset Password", "Your otp code is : " + number);
         return new UserResponseDTO("OTP has been send");
