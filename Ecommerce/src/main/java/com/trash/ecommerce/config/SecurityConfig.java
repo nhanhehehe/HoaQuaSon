@@ -71,6 +71,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/stories").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/stories/seller/**").permitAll()
                         .requestMatchers("/api/stories/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/interactions/product/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/admin/analytics/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated()
                 )
