@@ -588,6 +588,62 @@
           }
         },
         {
+          "name": "API-TRACE-03 - POST /api/farming-journal [400 Unsupported File Type]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Tep sai dinh dang / doc hai bi chan (HTTP 400)', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/farming-journal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "farming-journal"
+              ]
+            },
+            "description": "- **Mã API:** API-TRACE-03 (Security KCPM-29 — File ngoài whitelist)\n- **Lưu ý khi chạy trong Postman:** Ở tab Body → form-data, chọn `testing/tmp/tv5-assets/not_an_image.txt` cho trường `image`.\n- **Kỳ vọng:** HTTP 400 (`Invalid file name or unsupported file type`).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "data",
+                  "value": "{\"batchId\":\"{{batchId}}\",\"note\":\"Unsupported file test\",\"activityType\":\"FERTILIZING\"}",
+                  "type": "text",
+                  "disabled": false,
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "API-TRACE-04 - GET /api/farming-journal/batch/{batchId}",
           "event": [
             {
@@ -835,6 +891,90 @@
           }
         },
         {
+          "name": "API-TRACE-06 - GET /api/farming-journal/media [400 Path Traversal]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Path traversal (../../etc/passwd) bi chan (HTTP 400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/farming-journal/media?url=../../etc/passwd",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "farming-journal",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "../../etc/passwd",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "- **Mã API:** API-TRACE-06 (Security KCPM-29 — Path Traversal trực tiếp)\n- **Kỳ vọng:** HTTP 400."
+          }
+        },
+        {
+          "name": "API-TRACE-06 - GET /api/farming-journal/media [400 Path Traversal Prefix]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Path traversal sau /uploads/farming/ bi chan (HTTP 400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/farming-journal/media?url=/uploads/farming/../../etc/passwd",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "farming-journal",
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "/uploads/farming/../../etc/passwd",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "- **Mã API:** API-TRACE-06 (Security KCPM-29 — Path Traversal kèm prefix /uploads/farming/)\n- **Kỳ vọng:** HTTP 400."
+          }
+        },
+        {
           "name": "API-TRACE-07 - GET /api/farming-journal/media/{filename}",
           "event": [
             {
@@ -909,6 +1049,42 @@
               ]
             },
             "description": "- **Mã API:** API-TRACE-07 (Negative — Tệp không tồn tại)\n- **Kỳ vọng:** HTTP 404."
+          }
+        },
+        {
+          "name": "API-TRACE-07 - GET /api/farming-journal/media/{filename} [400 Path Traversal]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Filename chua .. bi chan (HTTP 400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/farming-journal/media/evil..jpg",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "farming-journal",
+                "media",
+                "evil..jpg"
+              ]
+            },
+            "description": "- **Mã API:** API-TRACE-07 (Security KCPM-29 — Filename chứa chuỗi `..`)\n- **Kỳ vọng:** HTTP 400."
           }
         },
         {
@@ -3383,6 +3559,155 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"streamKey\": \"{{streamKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-LIVE-06 - POST /api/livestream/stop [400 API Traversal streamKey]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('streamKey API traversal (../admin) bi chan (HTTP 400)', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/livestream/stop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livestream",
+                "stop"
+              ]
+            },
+            "description": "- **Mã API:** API-LIVE-06 (Security KCPM-29 — API Traversal trong `streamKey`)\n- **Kỳ vọng:** HTTP 400 (`Invalid streamKey`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"streamKey\": \"../admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-LIVE-06 - POST /api/livestream/stop [400 Invalid Chars streamKey]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('streamKey chua ky tu / ? bi chan (HTTP 400)', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/livestream/stop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livestream",
+                "stop"
+              ]
+            },
+            "description": "- **Mã API:** API-LIVE-06 (Security KCPM-29 — `streamKey` chứa ký tự path/query)\n- **Kỳ vọng:** HTTP 400 (`Invalid streamKey`).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"streamKey\": \"live-5/../../paths?x=1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-LIVE-06 - POST /api/livestream/auth/publish [401 Log Injection Sanitized]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Webhook auth/publish tu choi streamKey gia chua CRLF (HTTP 401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/livestream/auth/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "livestream",
+                "auth",
+                "publish"
+              ]
+            },
+            "description": "- **Mã API:** API-LIVE-06 (Security KCPM-29 — Log Injection payload chứa `\\r\\n`)\n- **Kỳ vọng:** HTTP 401; log Gateway đã loại bỏ `\\r\\n`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"/live-fake\\r\\nFAKE_LOG\",\n  \"action\": \"publish\",\n  \"ip\": \"127.0.0.1\\nFAKE_IP\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
