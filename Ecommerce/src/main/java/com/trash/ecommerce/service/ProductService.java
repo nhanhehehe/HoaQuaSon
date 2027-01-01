@@ -14,6 +14,7 @@ public interface ProductService {
     public List<ProductDetailsResponseDTO> findProductByName(String name, int noPage, int sizePage);
     public ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO, MultipartFile file, Long sellerId) throws IOException;
     public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file) throws IOException;
+    public ProductResponseDTO updateProduct(ProductRequestDTO productRequestDTO, Long id, MultipartFile file, Long currentUserId, boolean isAdmin) throws IOException;
     public ProductResponseDTO deleteProductById(Long id);
     public ProductResponseDTO addToCart(String token, Long productId, Long quantity);
     public String getImgProduct(Long productId);
