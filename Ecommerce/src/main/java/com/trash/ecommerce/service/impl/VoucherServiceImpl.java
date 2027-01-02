@@ -96,7 +96,10 @@ public class VoucherServiceImpl implements VoucherService {
     public void deleteVoucher(Long voucherId, Long sellerId) {
         Voucher voucher = voucherRepository.findById(voucherId)
                 .orElseThrow(() -> new RuntimeException("Voucher không tồn tại"));
-        if (!voucher.getSeller().getId().equals(sellerId)) {
+        boolean isAdmin = userRepository.findById(sellerId)
+                .map(user -> user.getRoles().stream().anyMatch(role -> "ADMIN".equals(role.getRoleName())))
+                .orElse(false);
+        if (!isAdmin && !voucher.getSeller().getId().equals(sellerId)) {
             throw new RuntimeException("Bạn không có quyền xoá voucher này");
         }
         voucherRepository.delete(voucher);
