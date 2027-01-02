@@ -63,6 +63,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/notifications/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/vouchers/available").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/vouchers/validate").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/vouchers").hasAnyAuthority("SELLER", "ADMIN")
                         .requestMatchers("/api/vouchers/**").authenticated()
                         .requestMatchers("/api/wishlist/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/shop/**").permitAll()
