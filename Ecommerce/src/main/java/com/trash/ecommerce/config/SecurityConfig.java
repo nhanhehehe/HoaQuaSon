@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/user/**").hasAnyAuthority("USER", "ADMIN")
                         .requestMatchers("/api/payments/vnpay/**").permitAll()
+                        .requestMatchers("/api/payments/momo/return", "/api/payments/momo/notify").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/traceability/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/market-prices/**").permitAll()
                         .requestMatchers("/api/farming-journal/**").authenticated()
